@@ -182,6 +182,13 @@ $N_{\rm em}=N_\gamma+N_{e^\pm}$ & $159119\pm60492$ & $159463\pm59569$ & 0.793 \\
 
 三项统计量的 Kolmogorov--Smirnov 检验 $p$ 值均大于 0.39，没有显著差异。需要说明的是，\texttt{MUPRI>0} 会改变次级粒子的处理顺序，从而改变随机数调用顺序，因此同一随机种子下 v5 与原版的逐事例输出不会逐位相同；这是排序调度带来的正常现象，不影响统计分布。若需要逐位复现原版结果，应使用 \texttt{MUPRI=0}。
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/fig3_validation_100tev.png}
+\caption{100\,TeV 质子完整簇射（各 200 事例）观测层粒子数分布：原版（蓝色实线）与 v5（橙色虚线，\texttt{MUPRI=2}）对比，图中给出各统计量的 KS 检验 $p$ 值。}
+\label{fig:validation}
+\end{figure}
+
 \section{性能与硬盘占用}
 
 \subsection{测试条件与耗时}
@@ -210,6 +217,20 @@ $N_{\rm em}=N_\gamma+N_{e^\pm}$ & $159119\pm60492$ & $159463\pm59569$ & 0.793 \\
 
 对于 100\,TeV 不触发终止的完整簇射，v5 平均 42.6\,s、中位 44.0\,s，与原版平均 42.8\,s、中位 44.0\,s 相当，说明 \texttt{MUPRI=2} 的重排和日志开销在完整簇射中可忽略。
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig1_runtime.png}
+\caption{原版完整簇射与 v5（\texttt{MUPRI=2} + \texttt{MUCUT} 提前终止）每事例平均耗时对比：(a) 1/10/30\,PeV 质子（各 100 事例，对数纵轴）；(b) 100\,TeV 完整簇射（各 200 事例）。}
+\label{fig:runtime}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/fig4_muon_time.png}
+\caption{v5 在 1/10/30\,PeV 质子事例中累计到达首观测层的 $\mu$ 子数随模拟时间的变化（各 100 事例，实线为中位数，阴影为 16--84\% 分位）。三条曲线在达到各自阈值前基本重合，说明单位时间内累计 $\mu$ 子数与能量阈值近似成比例。}
+\label{fig:muontime}
+\end{figure}
+
 \subsection{硬盘占用}
 
 CORSIKA 运行时的硬盘占用主要包括：输出粒子文件 \texttt{DAT}、纵向分布 \texttt{.long}（约 35\,KB/事例）、数据库文件 \texttt{.dbase}（约 1.7\,KB/事例）、运行日志 \texttt{RUN.out}、固定表文件（每个运行目录约 10\,MB，由目录内所有事例共享），以及 \texttt{MUPRI=2} 在粒子栈溢出时使用的临时栈文件（scratch）。临时栈文件峰值可由输出中的 \texttt{BLOCKS MAXIMUM STACK FILE SIZE} 换算：每个记录块约 9.4\,MB。
@@ -233,6 +254,13 @@ CORSIKA 运行时的硬盘占用主要包括：输出粒子文件 \texttt{DAT}�
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/fig2_disk.png}
+\caption{单事例 \texttt{DAT} 文件大小对比（原版完整簇射 vs v5 平均），纵轴为对数轴，柱上方标注原版/v5 的缩小倍数。}
+\label{fig:disk}
+\end{figure}
 
 按 100 事例估算：1\,PeV 的 v5 \texttt{DAT} 总量约 0.28\,GB（原版完整簇射约 5.3\,GB，缩小约 19 倍）；10\,PeV 约 9.6\,GB（原版约 68\,GB，缩小约 7 倍）；30\,PeV 约 34\,GB（原版约 240\,GB，缩小约 7 倍）；100\,TeV 约 0.9\,GB（与原版相当）。此外 \texttt{RUN.out} 日志随计数 $\mu$ 子数增长：10\,PeV 每事例约 2.7\,MB，30\,PeV 约 7.4\,MB（100 事例约 0.7\,GB）。如果生产运行时不需要逐 $\mu$ 调试日志，可考虑关闭日志输出以进一步节省磁盘和 I/O。
 
