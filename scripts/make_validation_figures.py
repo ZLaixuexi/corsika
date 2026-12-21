@@ -34,9 +34,9 @@ ax.scatter(r1[:, 1], r1[:, 2], s=14, color=C_V5, alpha=0.55,
 lo, hi = 500, 2100
 ax.plot([lo, hi], [lo, hi], color='#666666', lw=1.0, ls='--', zorder=0)
 ax.set_xlim(lo, hi); ax.set_ylim(lo, hi)
-ax.set_xlabel('DAT 独立统计的首观测层 μ 数', fontsize=9)
+ax.set_xlabel('DAT 独立统计的观测面 μ 数', fontsize=9)
 ax.set_ylabel('MUCUT-WRITTEN 日志行数', fontsize=9)
-ax.set_title('(a) 全部首观测层 μ：日志 vs DAT', fontsize=10)
+ax.set_title('(a) 全部观测面 μ：日志 vs DAT', fontsize=10)
 ax.grid(alpha=0.22)
 ax.legend(fontsize=7.5, frameon=False, loc='lower right')
 ax.text(0.05, 0.93, '300/300 事例\n完全一致', transform=ax.transAxes,

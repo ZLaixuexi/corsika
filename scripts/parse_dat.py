@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""直接解析 CORSIKA DAT(非 thinning)观测层粒子
+"""直接解析 CORSIKA DAT(非 thinning)观测面粒子
 布局: Fortran 无格式记录; 粒子记录 payload = 273 字子块 × N
       每子块 = 39 粒子 × 7 字: [0]码(1000*id+10*代+层) [1]Px [2]Py [3]Pz [4]x(cm) [5]y(cm) [6]t
 """
