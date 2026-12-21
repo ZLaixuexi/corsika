@@ -1,0 +1,345 @@
+--- a/src/corsika.F
++++ b/src/corsika.F
+@@ -1421,6 +1421,7 @@
+ #define __MULTINC__
+ #define __MUMULTINC__
+ #define __MUPARTINC__
++#define __MUCUTINC__
+ #define __NKGIINC__
+ #define __NKGSINC__
+ #define __NPARTIINC__
+@@ -1934,6 +1935,10 @@
+ 
+         THICK0 = THICK00
+ 
++C  INITIALIZE MULTI-MUON EVENT SELECTION COUNTER FOR THIS EVENT
++        NMUCNT  = 0.D0
++        LMUFLAG = .FALSE.
++
+ C  FIRST INTERACTION DATA
+         FIRSTI = .TRUE.
+         FNPRIM = .FALSE.
+@@ -3859,6 +3864,12 @@
+         IRET1 = 0
+         CALL FSTACK
+ #endif
++C  MULTI-MUON EVENT SELECTION (V3), MODE 1: TERMINATE THIS SHOWER AS
++C  SOON AS THE NUMBER OF MUONS COUNTED AT THE OBSERVATION LEVEL HAS
++C  REACHED 'NMUCUT'.  SETTING IRET1=1 MAKES THE PARTICLE LOOP FALL
++C  THROUGH TO FINISHSHOWER (EVENT END), THE REMAINING STACK ENTRIES
++C  ARE DISCARDED THEREAFTER.
++        IF ( LMUFLAG ) IRET1 = 1
+         IF ( FMUADD ) THEN
+           IF ( ( CURPAR(0) .EQ. 5.D0  .OR.  CURPAR(0) .EQ. 6.D0 )
+      *         .AND.  IRET1 .EQ. 0  .AND.  .NOT. FMUORG ) THEN
+@@ -4056,6 +4067,21 @@
+           ENDIF
+ #endif
+         ENDIF
++C  MULTI-MUON EVENT SELECTION (V3) RESULT FOR THIS EVENT (ALWAYS
++C  PRINTED WHEN THE FEATURE IS ON)
++        IF ( NMUCUT .GT. 0 ) THEN
++          IF ( LMUFLAG ) THEN
++            WRITE(MONIOU,*)
++            WRITE(MONIOU,678) NINT(NMUCNT),NMUCUT,EMUCUT
++          ELSE
++            WRITE(MONIOU,679) NINT(NMUCNT),NMUCUT,EMUCUT
++          ENDIF
++        ENDIF
++ 678      FORMAT(1X,'*** MULTI-MUON EVENT: ',I8,' MUONS ABOVE',
++     *         ' E-CUT AT OBSLEV (CRIT=',I6,', E=',F8.3,
++     *         ' GeV) - SHOWER TERMINATED')
++ 679      FORMAT(1X,'MUON COUNTER RESULT: ',I8,' MUONS ABOVE',
++     *         ' (CRIT=',I6,', E=',F8.3,' GeV) - EVENT KEPT')
+ 
+ C  ADD UP FOR MEAN VALUES
+         DO  K = 1, 28
+@@ -10809,6 +10835,8 @@
+ #define __LONGIINC__
+ #define __MAGANGINC__
+ #define __MAGNETINC__
++#define __MUCUTINC__
++#define __MUPRIINC__
+ #define __MUMULTINC__
+ #define __NKGIINC__
+ #define __OBSPARINC__
+@@ -10902,7 +10930,7 @@
+ 
+       DOUBLE PRECISION R1,R2
+       INTEGER          I,IE,IOBSLV,IS,ISEQ,LENVAL,MMM,MONNEW,NUMERR,
+-     *                 IDCHAR
++     *                 IDCHAR,ISAVE
+       CHARACTER        FILEATM*1024
+ #if !__STACKIN__
+       INTEGER          NNTYP
+@@ -11064,6 +11092,13 @@
+       FNKG    = .TRUE.
+       FMOLI   = .TRUE.
+       FMUADD  = .FALSE.
++C  MULTI-MUON EVENT SELECTION OFF BY DEFAULT
++      NMUCUT  = 0
++      EMUCUT  = 0.D0
++      IPRIOR  = 0
++      IMPRIO  = 0
++      NMUCNT  = 0.D0
++      LMUFLAG = .FALSE.
+ #if __EHISTORY__
+       FEMADD  = .FALSE.
+       FNUADD  = .FALSE.
+@@ -12329,6 +12364,48 @@
+       ELSEIF ( LINE(1:6) .EQ. 'MUMULT' ) THEN
+         CALL DTCLOG( LINE,IS,FMOLI,'MUMULT',1 )
+ 
++#if !__INTTEST__
++C  GET PARAMETERS FOR MULTI-MUON EVENT SELECTION ('MUCUT 0 0 0'=OFF):
++C  CRITICAL NUMBER OF MUONS, KINETIC ENERGY THRESHOLD (GEV), AND MODE
++C  (0=COUNT ONLY, 1=MUON-PRIORITY PROCESSING AND EARLY TERMINATION)
++      ELSEIF ( LINE(1:5) .EQ. 'MUCUT' ) THEN
++        NMUCUT = 0
++        EMUCUT = 0.D0
++        IPRIOR = 0
++        CALL DTCINT( LINE,IS,NMUCUT,'MUCUT',1 )
++        CALL DTCDBL( LINE,IS,EMUCUT,'MUCUT',2 )
++C  THIRD PARAMETER (MODE) IS OPTIONAL, DEFAULT 0
++        IPRIOR = 0
++        ISAVE  = IS
++        DO  I = ISAVE+1, LEN(LINE)
++          IF ( LINE(I:I) .NE. ' '  .AND.  LINE(I:I) .NE. '!' ) THEN
++            CALL DTCINT( LINE,IS,IPRIOR,'MUCUT',3 )
++            GOTO 6662
++          ENDIF
++        ENDDO
++ 6662   CONTINUE
++        IF ( NMUCUT .GT. 0  .AND.  EMUCUT .GT. 0.D0 ) THEN
++          WRITE(MONIOU,'(1X,A,I6,A,F8.3,A,I2,A)')
++     *      'DATAC: MULTI-MUON SELECTION: ',NMUCUT,
++     *      ' MUONS ABOVE',EMUCUT,' GEV AT OBSLEV, MODE',IPRIOR,
++     *      ' (0=COUNT ONLY, 1=PRIORITY+TERMINATE)'
++        ELSE
++          NMUCUT = 0
++          EMUCUT = 0.D0
++          IPRIOR = 0
++        ENDIF
++C  PROCESSING PRIORITY ORDERING OF REACTION PRODUCTS (V4)
++C  (0=NATURAL ORDER, 1=MUONS, THEN PI+-, THEN HADRONS, THEN OTHERS)
++      ELSEIF ( LINE(1:5) .EQ. 'MUPRI' ) THEN
++        IMPRIO = 0
++        CALL DTCINT( LINE,IS,IMPRIO,'MUPRI',1 )
++        IF ( IMPRIO .LT. 0  .OR.  IMPRIO .GT. 2 ) IMPRIO = 0
++        WRITE(MONIOU,'(1X,A,I2,A)')
++     *      'DATAC: PRODUCT ORDERING MODE ',IMPRIO,
++     *      ' (0=NATURAL, 1=MU,PI+-,HAD,OTHERS,',
++     *      ' 2=MU,PI+-,OTHERS,EM-LAST)'
++
++#endif
+ #if __MULTITHIN__
+ C  GET PARAMETERS FOR MULTIPLE THINNING (SEE 'THINH')
+       ELSEIF ( LINE(1:6) .EQ. 'MTHINH' ) THEN
+@@ -26450,6 +26527,7 @@
+ #define __LONGIINC__
+ #define __MAGANGINC__
+ #define __MULTINC__
++#define __MUCUTINC__
+ #define __MUPARTINC__
+ #define __NPARTIINC__
+ #define __OBSPARINC__
+@@ -26457,6 +26535,7 @@
+ #define __PARPARINC__
+ #define __PARPAEINC__
+ #define __RUNPARINC__
++#define __STACKFINC__
+ #define __TABLESINC__
+ #if __AUGERHIT__
+ #define __AUGDETINC__
+@@ -26475,7 +26554,11 @@
+ #include "corsika.h"
+ 
+       DOUBLE PRECISION AUGM,AUGM2,ETOT,FAC1,FAC2,PHIMU,PHIPAR,PTOT,RR2,
+-     *                 STT,XADDMU,YADDMU
++     *                 STT,XADDMU,YADDMU,EMUWRT,TCPU
++      INTEGER          IDV(8)
++      CHARACTER*8      CDAT
++      CHARACTER*10     CTIM
++      CHARACTER*5      CZON
+       REAL             EEE,TT,RR,TF
+       INTEGER          IIE,IIT,IID
+       INTEGER          I,IGG,III,NCOUNT
+@@ -26503,6 +26586,33 @@
+       DATA             NCOUNT / 0 /, AUGM / 1.D0 /, AUGM2 / 1.D0 /
+ C-----------------------------------------------------------------------
+ 
++C  MULTI-MUON EVENT SELECTION (V3): COUNT THE MUONS ACTUALLY ARRIVING
++C  AT THE FIRST OBSERVATION LEVEL WITH KINETIC ENERGY ABOVE 'EMUCUT'.
++C  MUONS REACH THE OUTPUT EXCLUSIVELY VIA MUTRAC, WHICH SETS 'LEVL'
++C  BEFORE EACH LEVEL CROSSING, SO EVERY MUON IS COUNTED EXACTLY ONCE.
++C  ONE LOG LINE PER COUNTED MUON SERVES THE CONVERGENCE STUDIES:
++C  RUNNING COUNT, KINETIC ENERGY, PARTICLES WRITTEN TO THE MAIN STACK
++C  SO FAR ('ICOUNT', A MEASURE OF THE WORK ALREADY DONE) AND THE
++C  ENERGY STILL SITTING ON THE STACK ('ELEFT').
++      IF ( NMUCUT .GT. 0  .AND.  EMUCUT .GT. 0.D0 ) THEN
++        IF ( LEVL .EQ. 1  .AND.
++     *       ( OUTPAR(0) .EQ. 5.D0  .OR.  OUTPAR(0) .EQ. 6.D0 )
++     *       .AND.  OUTPAR(2) .GT. 0.D0 ) THEN
++          IF ( (OUTPAR(1)-1.D0)*PAMA(5) .GE. EMUCUT ) THEN
++            NMUCNT = NMUCNT + 1.D0
++            IF ( IPRIOR .EQ. 1  .AND.
++     *           NMUCNT .GE. DBLE(NMUCUT) ) LMUFLAG = .TRUE.
++            CALL DATE_AND_TIME( CDAT,CTIM,CZON,IDV )
++            TCPU = DBLE(IDV(5))*3600.D0 + DBLE(IDV(6))*60.D0
++     *           + DBLE(IDV(7)) + DBLE(IDV(8))*1.D-3
++            WRITE(MONIOU,670) NINT(NMUCNT),
++     *        (OUTPAR(1)-1.D0)*PAMA(5), ICOUNT, ELEFT, TCPU
++  670       FORMAT(' MUCUT-MUON: K=',I7,' EKIN=',F8.3,
++     *            ' ICOUNT=',I12,' ELEFT=',1P,E12.4,' TCPU=',0P,F14.3)
++          ENDIF
++        ENDIF
++      ENDIF
++
+ #if __THIN__
+       IF ( DEBUG ) WRITE(MDEBUG,444) (OUTPAR(I),I=0,9),OUTPAR(13),LEVL
+   444 FORMAT(' OUTPT1: OUTPAR=',1P,9E11.3,0P,F13.0,1P,E10.3,I5)
+@@ -27206,6 +27316,21 @@
+         DATAB(LH+5) = OUTPAR(7) * COSANG + OUTPAR(8) * SINANG
+         DATAB(LH+6) = OUTPAR(8) * COSANG - OUTPAR(7) * SINANG
+         DATAB(LH+7) = OUTPAR(6) * 1.E9
++
++C  MULTI-MUON SELECTION (V3): LOG THE MUON EXACTLY AS WRITTEN TO THE
++C  DATA FILE (DATAB WORDS), TO BE ABLE TO CHECK THE COUNTER AGAINST
++C  THE CONTENT OF THE OUTPUT FILE ONE TO ONE.
++        IF ( NMUCUT .GT. 0  .AND.  EMUCUT .GT. 0.D0 ) THEN
++          IF ( LEVL .EQ. 1  .AND.
++     *         ( OUTPAR(0) .EQ. 5.D0  .OR.  OUTPAR(0) .EQ. 6.D0 ) ) THEN
++            EMUWRT = SQRT( DATAB(LH+2)**2 + DATAB(LH+3)**2 +
++     *                     DATAB(LH+4)**2 + PAMA(5)**2 ) - PAMA(5)
++            WRITE(MONIOU,671) NINT(NMUCNT), EMUWRT,
++     *        DATAB(LH+5), DATAB(LH+6), DATAB(LH+7)
++  671       FORMAT(' MUCUT-WRITTEN: K=',I7,' EKIN=',F8.3,
++     *             ' X=',F12.4,' Y=',F12.4,' T=',F12.4)
++          ENDIF
++        ENDIF
+       ENDIF
+ 
+       IF ( FTABOUT ) THEN
+@@ -35033,6 +35158,7 @@
+ #define __ELABCTINC__
+ #define __LONGIINC__
+ #define __MUPARTINC__
++#define __OBSPARINC__
+ #define __PAMINC__
+ #define __PARPARINC__
+ #define __PARPAEINC__
+@@ -35040,7 +35166,6 @@
+ #define __THNVARINC__
+ #if __AUGERHIST__
+ #define __GENERINC__
+-#define __OBSPARINC__
+ #endif
+ #include "corsika.h"
+ 
+@@ -35656,6 +35781,9 @@
+ *-- Author :    Johannes Knapp, IEKP U Karlsruhe    26/01/1997
+ C=======================================================================
+ 
++
++C=======================================================================
++
+       SUBROUTINE TSTEND
+ 
+ C-----------------------------------------------------------------------
+@@ -35669,6 +35797,7 @@
+       IMPLICIT NONE
+ #define __BUFFSINC__
+ #define __MUPARTINC__
++#define __MUPRIINC__
+ #define __PAMINC__
+ #define __PARPARINC__
+ #define __PARPAEINC__
+@@ -35686,7 +35815,7 @@
+       DOUBLE PRECISION ETOTAL,ETOTAL2,THNMRK,WT_OLD,ETOTALN
+       LOGICAL          LABOVE
+ #endif
+-      INTEGER          I,K
++      INTEGER          I,K,ICP,ICLS,III,ICP5,ICLS5
+ #if __MULTITHIN__
+       INTEGER          J
+ #endif
+@@ -35958,13 +36087,73 @@
+ 
+ #if !__THIN__
+ C  PUT ALL PARTICLES FROM INTERMEDIATE STACK TO REAL STACK
+-      DO  K = 1, INT_ICOUNT
+-        DO  I = 0, MAXLEN
+-          SECPAR(I) = STACKINT(I,K)
+-          STACKINT(I,K) = 0.D0
++C  PROCESSING PRIORITY (V4, MUPRI=1): THE MAIN STACK IS LIFO (THE LAST
++C  PARTICLE PUSHED IS THE FIRST ONE POPPED BY FSTACK), SO THE PRODUCT
++C  CLASSES ARE PUSHED IN REVERSE ORDER OF THE DESIRED PROCESSING
++C  SEQUENCE:  OTHERS -> HADRONS -> PI+- -> MUONS
++C  CLASSES: 1=MU(5,6)  2=PI+-(8,9)  3=HADRONS(7,10..60,>=200)  4=OTHERS
++C
++C  PROCESSING PRIORITY (V5, MUPRI=2): THE PHOTON/ELECTRON/PI0/K0 PART
++C  OF THE REACTION IS PUSHED FIRST, THUS IT DRIFTS TO THE BOTTOM OF THE
++C  MAIN STACK, IS SPILLED BY TSTOUT TO THE DISK SCRATCH FILE AND COMES
++C  BACK LAST.  THE REMAINING PART IS PROCESSED BEFORE.
++C  CLASSES: 1=MU(5,6)  2=PI+-(8,9)  3=ALL OTHERS (HADRONS, NUCL., NU)
++C           4=DEFERRED EM: GAMMA(1), E+-(2,3), PI0(7), K0L(10), K0S(16)
++      IF ( IMPRIO .EQ. 2 ) THEN
++        DO  ICP5 = 4, 1, -1
++          DO  K = 1, INT_ICOUNT
++            III  = NINT( STACKINT(0,K) )
++            ICLS5 = 3
++            IF     ( III .EQ. 5  .OR.  III .EQ. 6 ) THEN
++              ICLS5 = 1
++            ELSEIF ( III .EQ. 8  .OR.  III .EQ. 9 ) THEN
++              ICLS5 = 2
++            ELSEIF ( III .EQ. 1  .OR.  III .EQ. 2  .OR.
++     *               III .EQ. 3  .OR.  III .EQ. 7  .OR.
++     *               III .EQ. 10 .OR.  III .EQ. 16 ) THEN
++              ICLS5 = 4
++            ENDIF
++            IF ( ICLS5 .EQ. ICP5 ) THEN
++              DO  I = 0, MAXLEN
++                SECPAR(I) = STACKINT(I,K)
++                STACKINT(I,K) = 0.D0
++              ENDDO
++              CALL TSTOUT
++            ENDIF
++          ENDDO
+         ENDDO
+-        CALL TSTOUT
+-      ENDDO
++      ELSEIF ( IMPRIO .EQ. 1 ) THEN
++        DO  ICP = 4, 1, -1
++          DO  K = 1, INT_ICOUNT
++            III  = NINT( STACKINT(0,K) )
++            ICLS = 4
++            IF     ( III .EQ. 5  .OR.  III .EQ. 6 ) THEN
++              ICLS = 1
++            ELSEIF ( III .EQ. 8  .OR.  III .EQ. 9 ) THEN
++              ICLS = 2
++            ELSEIF ( III .EQ. 7  .OR.
++     *               (III .GE. 10 .AND. III .LE. 60) .OR.
++     *               III .GE. 200 ) THEN
++              ICLS = 3
++            ENDIF
++            IF ( ICLS .EQ. ICP ) THEN
++              DO  I = 0, MAXLEN
++                SECPAR(I) = STACKINT(I,K)
++                STACKINT(I,K) = 0.D0
++              ENDDO
++              CALL TSTOUT
++            ENDIF
++          ENDDO
++        ENDDO
++      ELSE
++        DO  K = 1, INT_ICOUNT
++          DO  I = 0, MAXLEN
++            SECPAR(I) = STACKINT(I,K)
++            STACKINT(I,K) = 0.D0
++          ENDDO
++          CALL TSTOUT
++        ENDDO
++      ENDIF
+ #if __ICECUBE1__
+       still_interesting = n_interesting.GT.0
+ #endif
