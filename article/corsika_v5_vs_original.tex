@@ -37,7 +37,7 @@
 \maketitle
 
 \begin{abstract}
-本文对比了 CORSIKA 7.7550 原始发布版本（下称“原版”，不含任何 \texttt{MUCUT}/\texttt{MUPRI} 输入卡）与修改版本 v5（\texttt{corsika-77550-v5}）在源码、输入卡、算法、性能和硬盘占用上的差异。v5 不改变 CORSIKA 的物理模型、大气模型、几何和随机数生成器，主要改动是新增多 $\mu$ 事例选择（\texttt{MUCUT}）和反应产物处理顺序（\texttt{MUPRI}）两部分：原版没有 \texttt{MUCUT}，事例总是完整模拟；v5 在首个观测层对实际到达的 $\mu$ 逐个计数，支持“只计数”和“计数并提前终止”两种模式；\texttt{MUPRI} 允许把 $\mu$、$\pi^\pm$、强子等关键粒子优先处理，\texttt{MUPRI=2} 把 $\gamma$、$e^\pm$、$\pi^0$、$K^0_L$、$K^0_S$ 归为延迟电磁类，放在粒子栈底部和磁盘暂存区、最后处理。验证表明：关闭新功能时 v5 输出与原版逐粒子一致；100\,TeV 质子完整簇射（各 200 事例）的粒子数分布与原版无显著差异；在 1/10/30\,PeV 质子各 100 事例、阈值分别为 $N_\mu\ge700/12600/34600$ 的测试中，v5 平均耗时分别为 21.8\,s、541.2\,s、1644.6\,s，相对原版完整簇射的 429.4\,s、4069.7\,s、11515.2\,s 分别节省约 94.9\%、86.7\%、85.7\%，同时输出 \texttt{DAT} 文件缩小约 19 倍、7 倍、7 倍。
+本文对比了 CORSIKA 7.7550 原始发布版本（下称“原版”，不含任何 \texttt{MUCUT}/\texttt{MUPRI} 输入卡）与修改版本 v5（\texttt{corsika-77550-v5}）在源码、输入卡、算法、性能和硬盘占用上的差异。v5 不改变 CORSIKA 的物理模型、大气模型、几何和随机数生成器，主要改动是新增多 $\mu$ 事例选择（\texttt{MUCUT}）和反应产物处理顺序（\texttt{MUPRI}）两部分：原版没有 \texttt{MUCUT}，事例总是完整模拟；v5 在首个观测层对实际到达的 $\mu$ 逐个计数，支持“只计数”和“计数并提前终止”两种模式；\texttt{MUPRI} 允许把 $\mu$、$\pi^\pm$、强子等关键粒子优先处理，\texttt{MUPRI=2} 把 $\gamma$、$e^\pm$、$\pi^0$、$K^0_L$、$K^0_S$ 归为延迟电磁类，放在粒子栈底部和磁盘暂存区、最后处理。验证表明：关闭新功能时 v5 输出与原版逐粒子一致（100\,TeV 10 事例粒子记录逐值相同）；\texttt{MUCUT} 计数与独立解析 \texttt{DAT} 文件的统计在 300/300 事例中完全一致；1\,PeV 与 100\,TeV 质子完整簇射（各 100/200 事例）的粒子数分布与原版均无显著差异（KS 检验 $p>0.21$）；在 1/10/30\,PeV 质子各 100 事例、阈值分别为 $N_\mu\ge700/12600/34600$ 的测试中，v5 平均耗时分别为 21.8\,s、541.2\,s、1644.6\,s，相对原版完整簇射的 429.4\,s、4069.7\,s、11515.2\,s 分别节省约 94.9\%、86.7\%、85.7\%，同时输出 \texttt{DAT} 文件缩小约 19 倍、7 倍、7 倍。
 \end{abstract}
 
 \noindent\textbf{关键词：} CORSIKA；高能宇宙线；空气簇射；$\mu$ 子；事例筛选；处理优先级
@@ -158,7 +158,25 @@ v5 同时对 \texttt{MUPRI} 参数做了范围检查：若取值不在 0--2 之�
 
 \subsection{默认配置逐粒子一致}
 
-在回归测试中，使用相同随机种子（\texttt{RUNNR 77}，1\,PeV 质子，1 个事例）分别运行原版与 v5。当 v5 使用 \texttt{MUPRI 0} 且关闭 \texttt{MUCUT} 时，除输入卡回显和运行时间统计外，输出文件内容与原版逐行一致（粒子记录、能量统计、纵向分布等均相同）。这说明 v5 的默认路径没有引入任何物理或随机数行为变化。
+在回归测试中，使用相同随机种子（\texttt{RUNNR 77}，1\,PeV 质子，1 个事例）分别运行原版与 v5。当 v5 使用 \texttt{MUPRI 0} 且关闭 \texttt{MUCUT} 时，除输入卡回显和运行时间统计外，输出文件内容与原版逐行一致（粒子记录、能量统计、纵向分布等均相同）。
+
+进一步使用 100\,TeV 质子 10 个事例（相同种子，\texttt{MUPRI 0}，\texttt{MUCUT 99999 1.0 0} 只计数不终止）与原版比较：\texttt{DAT} 文件中除 EVTH/EVTE 两行运行时间戳外，全部粒子记录逐值相同（10/10 事例，每个事例约 10 万--22 万条粒子记录）。这说明关闭新功能或仅开启只计数模式时，v5 的默认路径没有引入任何物理或随机数行为变化。
+
+\subsection{\texttt{MUCUT} 计数与日志的独立核对}
+
+为验证 \texttt{MUCUT} 的计数不是只依赖自身日志，编写独立脚本直接解析 \texttt{DAT} 文件：按粒子编码提取首观测层的 $\mu^\pm$ 记录，并由三维动量计算动能。对 1\,PeV 截断簇射 100 个事例和 100\,TeV 完整簇射 200 个事例逐一比较（图~\ref{fig:mucutval}）：
+\begin{enumerate}
+  \item \texttt{DAT} 中首观测层全部 $\mu$ 子数等于 \texttt{MUCUT-WRITTEN} 日志行数，300/300 事例完全一致；10\,PeV、30\,PeV 各抽查 1 个事例也完全一致（15800 对 15800，47480 对 47480）。
+  \item \texttt{DAT} 中动能 $E_{\rm kin}\ge1$\,GeV 的 $\mu$ 子数等于 \texttt{MUCUT-MUON} 计数（最终 $K$），300/300 事例差异为 0；1\,PeV 100 个事例的最终 $K$ 均等于阈值 700，10\,PeV、30\,PeV 抽查事例的最终 $K$ 分别等于 12600、34600。
+  \item 逐 $\mu$ 比较日志与 \texttt{DAT} 中的能量、$X$、$Y$、$T$：最大残差 $|\Delta E|=5.2\times10^{-4}$\,GeV，$|\Delta X|=|\Delta Y|=|\Delta T|=5.0\times10^{-5}$，正好等于日志格式（\texttt{F8.3}/\texttt{F12.4}）的舍入半宽，说明二者来自同一份数据，计数与输出文件严格一一对应。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/fig5_mucut_validation.png}
+\caption{\texttt{MUCUT} 日志与独立解析 \texttt{DAT} 文件的核对：(a) 首观测层全部 $\mu$ 子数；(b) 动能 $\ge1$\,GeV 的 $\mu$ 子数（\texttt{MUCUT-MUON} 计数）；(c) 逐 $\mu$ 比较日志与 \texttt{DAT} 的最大残差，按日志舍入半宽归一化。}
+\label{fig:mucutval}
+\end{figure}
 
 \subsection{100\,TeV 质子完整簇射统计检验}
 
@@ -187,6 +205,33 @@ $N_{\rm em}=N_\gamma+N_{e^\pm}$ & $159119\pm60492$ & $159463\pm59569$ & 0.793 \\
 \includegraphics[width=0.98\linewidth]{figures/fig3_validation_100tev.png}
 \caption{100\,TeV 质子完整簇射（各 200 事例）观测层粒子数分布：原版（蓝色实线）与 v5（橙色虚线，\texttt{MUPRI=2}）对比，图中给出各统计量的 KS 检验 $p$ 值。}
 \label{fig:validation}
+\end{figure}
+
+\subsection{1\,PeV 质子完整簇射统计检验}
+
+除 100\,TeV 外，再对 1\,PeV 质子完整簇射（相同种子，各 100 事例，\texttt{MUPRI 2}，\texttt{MUCUT 99999 1.0 1} 不触发终止）做同样的原版对比，结果见表~\ref{tab:validate1} 和图~\ref{fig:validation1}。三项统计量的 KS 检验 $p$ 值分别为 0.282、0.211、0.470，均大于 0.21，没有显著差异。结合 100\,TeV 的结果，说明 \texttt{MUPRI=2} 的处理顺序在电磁成分主导的 1\,PeV 和高能成分更重要的 100\,TeV 均不改变物理分布。
+
+\begin{table}[htbp]
+\centering
+\caption{1\,PeV 质子完整簇射：原版与 v5（\texttt{MUPRI=2}）观测层粒子数比较（各 100 事例）}
+\label{tab:validate1}
+\small
+\begin{tabular}{lccc}
+\toprule
+统计量 & 原版（均值 $\pm$ 标准差） & v5（均值 $\pm$ 标准差） & KS 检验 $p$ 值 \\
+\midrule
+$N_\mu$（全部 $\mu$） & $11642\pm3028$ & $11281\pm2714$ & 0.282 \\
+$N_\mu$（$E_{\rm kin}\ge1$\,GeV） & $8952\pm2280$ & $8669\pm2061$ & 0.211 \\
+$N_{\rm em}=N_\gamma+N_{e^\pm}$ & $2.218\times10^6\pm4.61\times10^5$ & $2.211\times10^6\pm3.99\times10^5$ & 0.470 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/fig6_validation_1pev.png}
+\caption{1\,PeV 质子完整簇射（各 100 事例）观测层粒子数分布：原版（蓝色实线）与 v5（橙色虚线，\texttt{MUPRI=2}）对比，图中给出各统计量的 KS 检验 $p$ 值。}
+\label{fig:validation1}
 \end{figure}
 
 \section{性能与硬盘占用}
@@ -290,7 +335,7 @@ v5 在保持 CORSIKA 7.7550 物理模型和默认输出不变的前提下，对�
   \item 原版没有 \texttt{MUCUT}/\texttt{MUPRI} 输入卡；v5 新增多 $\mu$ 事例选择，在首个观测层对实际到达的 $\mu$ 逐个计数，计数结果可与 \texttt{DAT} 文件逐条核对；
   \item 新增 \texttt{MUCUT n E m} 的模式参数，支持只计数（$m=0$）和计数并提前终止（$m=1$）；
   \item 新增 \texttt{MUPRI} 处理优先级，\texttt{MUPRI=2} 将 $\gamma$、$e^\pm$、$\pi^0$、$K^0_L$、$K^0_S$ 延迟到栈底和磁盘暂存区、最后处理，使 $\mu$ 子尽早到达观测层；
-  \item 默认配置与原版逐粒子一致；100\,TeV 完整簇射（200 事例）的粒子数分布与原版统计一致；
+  \item 默认配置与原版逐粒子一致（10 事例粒子记录逐值相同）；\texttt{MUCUT} 计数与 \texttt{DAT} 独立统计 300/300 事例一致；1\,PeV 和 100\,TeV 完整簇射的粒子数分布与原版统计一致（KS $p>0.21$）；
   \item 在 1/10/30\,PeV 质子各 100 事例测试中，相对原版完整簇射平均节省约 94.9\%、86.7\%、85.7\% 的机时，同时输出文件缩小约 19 倍、7 倍、7 倍。
 \end{enumerate}
 
