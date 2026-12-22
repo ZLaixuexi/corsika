@@ -37,3 +37,33 @@
  #ifdef __MUPARTINC__
  /*-- Author :    D. HECK IK FZK KARLSRUHE        11/09/1996 */
        COMMON /CRMUPART/AATOM,AMUPAR,BCUT,CMUON,CTAU,CONSTKINE,
+@@ -4770,11 +4800,13 @@
+ #ifdef __STACKFINC__
+ /*-- Author :    The CORSIKA development group   21/04/1994 */
+       COMMON /CRSTACKF/STACKI,
++     *                 STACKD,
+ #if __PARALLEL__
+      *                 STACKJ,
+ #endif
+      *                 MSTACKP,MEXST,NSHIFT,NOUREC,NOURECMAX,ICOUNT,
+-     *                 NTO,NFROM
++     *                 NTO,NFROM,
++     *                 MSTACKPD,MEXSTD,NSHIFTD,NOURECD,NOURECDMAX
+ #if __PARALLEL__
+      *                ,MSTACKPJ,MEXSTJ,NSHIFTJ,NOURECJ,JCOUNT,
+      *                 NTOJ,NFROMJ,NTOC
+@@ -4814,11 +4846,13 @@
+ #endif  /* __PARALLEL__ */
+ #endif /* __MULTITHIN__ */
+       DOUBLE PRECISION STACKI(MAXSTK)
++     *                ,STACKD(MAXSTK)
+ #if __PARALLEL__
+      *                ,STACKJ(MAXSTK)
+ #endif
+       INTEGER          MSTACKP,MEXST,NSHIFT,NOUREC,NOURECMAX,ICOUNT,
+-     *                 NTO,NFROM
++     *                 NTO,NFROM,
++     *                 MSTACKPD,MEXSTD,NSHIFTD,NOURECD,NOURECDMAX
+ #if __PARALLEL__
+      *                ,MSTACKPJ,MEXSTJ,NSHIFTJ,NOURECJ,JCOUNT,NTOJ,
+      *                 NFROMJ,NTOC

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Figure: delayed-EM stack read/write and memory occupancy, MUPRI=2 vs MUPRI=0."""
+"""Figure: delayed-EM deferred-stack read/write and memory occupancy (30 PeV)."""
 import os, sys, json
 import numpy as np
 import matplotlib
@@ -27,58 +27,56 @@ fig, axes = plt.subplots(2, 2, figsize=(11.5, 7.6), dpi=150)
 # (a) write bytes stacked
 ax = axes[0, 0]
 x = np.arange(2); bottom = np.zeros(2)
-vals = np.array([[S['wr_mean_bytes'][n] for n in NAMES],
-                 [O['wr_mean_bytes'][n] for n in NAMES]]) / 1e6  # MB
+vals = np.array([[S['def_write'][n] for n in NAMES],
+                 [O['main_write'][n] for n in NAMES]]) * BPP / 1e6
 for i, (n, lab, col) in enumerate(zip(NAMES, LABELS, COLORS)):
     ax.bar(x, vals[:, i], 0.55, bottom=bottom, color=col, label=lab,
            edgecolor='white', linewidth=1.2, zorder=3)
     bottom += vals[:, i]
-ax.set_xticks(x); ax.set_xticklabels(['MUPRI=2', 'MUPRI=0'])
+ax.set_xticks(x); ax.set_xticklabels(['MUPRI=2\n(延迟栈)', 'MUPRI=0\n(主栈)'])
 ax.set_ylabel('每事例写入临时栈的数据量 (MB)', fontsize=9)
 ax.set_title('(a) 临时栈写入量（30 PeV，按粒子种类）', fontsize=10)
 ax.grid(axis='y', alpha=0.25, zorder=0)
 for i, tot in enumerate(bottom):
     ax.text(i, tot*1.02, f'{tot:.2f} MB', ha='center', va='bottom', fontsize=8.5)
 ax.set_ylim(0, max(bottom)*1.18)
-ax.legend(fontsize=7.5, ncol=3, frameon=False, loc='upper left')
+ax.legend(fontsize=7.5, ncol=3, frameon=False, loc='upper right')
 
-# (b) read bytes stacked + leftover annotation
+# (b) read vs unread total
 ax = axes[0, 1]
-bottom = np.zeros(2)
-vals = np.array([[S['rd_mean_bytes'][n] for n in NAMES],
-                 [O["rd_mean_bytes"][n] for n in NAMES]]) / 1e6
-for i, (n, lab, col) in enumerate(zip(NAMES, LABELS, COLORS)):
-    ax.bar(x, vals[:, i], 0.55, bottom=bottom, color=col,
-           edgecolor='white', linewidth=1.2, zorder=3)
-    bottom += vals[:, i]
-ax.set_xticks(x); ax.set_xticklabels(['MUPRI=2', 'MUPRI=0'])
-ax.set_ylabel('每事例从临时栈读回的数据量 (MB)', fontsize=9)
-ax.set_title('(b) 临时栈读回量（30 PeV，按粒子种类）', fontsize=10)
+rd = np.array([S['def_read_total'], O['main_read_total']]) * BPP / 1e6
+left = np.array([S['def_left_total'], O['main_left_total']]) * BPP / 1e6
+ax.bar(x - 0.18, rd, 0.34, color='#257de0', label='读回', zorder=3)
+ax.bar(x + 0.18, left, 0.34, color='#f47230', label='未读回（提前终止丢弃）', zorder=3)
+ax.set_xticks(x); ax.set_xticklabels(['MUPRI=2\n(延迟栈)', 'MUPRI=0\n(主栈)'])
+ax.set_ylabel('每事例数据量 (MB)', fontsize=9)
+ax.set_title('(b) 临时栈读回量与未读回量（30 PeV）', fontsize=10)
 ax.grid(axis='y', alpha=0.25, zorder=0)
-for i, tot in enumerate(bottom):
-    ax.text(i, tot*1.02, f'{tot:.2f} MB', ha='center', va='bottom', fontsize=8.5)
-ax.set_ylim(0, max(bottom)*1.20)
+for i in range(2):
+    ax.text(i-0.18, rd[i]+0.2, f'{rd[i]:.2f}', ha='center', va='bottom', fontsize=8)
+    ax.text(i+0.18, left[i]+0.2, f'{left[i]:.2f}', ha='center', va='bottom', fontsize=8)
+ax.set_ylim(0, max(rd.max(), left.max())*1.25)
+ax.legend(fontsize=8, frameon=False, loc='upper right')
 
-# (c) max local stack memory occupancy by species (grouped bars)
+# (c) max local stack memory occupancy by species
 ax = axes[1, 0]
-w = 0.36
-m2 = [S['mm_mean'][n] for n in NAMES]
-m0 = [O['mm_mean'][n] for n in NAMES]
-x6 = np.arange(6)
-ax.bar(x6 - w/2, m2, w, color='#257de0', label='MUPRI=2', zorder=3)
-ax.bar(x6 + w/2, m0, w, color='#f47230', label='MUPRI=0', zorder=3)
+w = 0.36; x6 = np.arange(6)
+m2 = [S['def_mem'][n] for n in NAMES]
+m0 = [O['main_mem'][n] for n in NAMES]
+ax.bar(x6 - w/2, m2, w, color='#257de0', label='MUPRI=2 延迟栈', zorder=3)
+ax.bar(x6 + w/2, m0, w, color='#f47230', label='MUPRI=0 主栈', zorder=3)
 ax.set_xticks(x6); ax.set_xticklabels(LABELS)
 ax.set_ylabel('本地栈最大同时驻留粒子数', fontsize=9)
 ax.set_title('(c) 本地栈内存峰值（30 PeV）', fontsize=10)
 ax.grid(axis='y', alpha=0.25, zorder=0)
 ax.legend(fontsize=8, frameon=False, loc='upper left')
 
-# (d) max scratch file occupancy by species (grouped bars)
+# (d) max scratch file occupancy by species
 ax = axes[1, 1]
-m2 = [S['dm_mean'][n] for n in NAMES]
-m0 = [O['dm_mean'][n] for n in NAMES]
-ax.bar(x6 - w/2, m2, w, color='#257de0', label='MUPRI=2', zorder=3)
-ax.bar(x6 + w/2, m0, w, color='#f47230', label='MUPRI=0', zorder=3)
+m2 = [S['def_disk'][n] for n in NAMES]
+m0 = [O['main_disk'][n] for n in NAMES]
+ax.bar(x6 - w/2, m2, w, color='#257de0', label='MUPRI=2 延迟栈', zorder=3)
+ax.bar(x6 + w/2, m0, w, color='#f47230', label='MUPRI=0 主栈', zorder=3)
 ax.set_xticks(x6); ax.set_xticklabels(LABELS)
 ax.set_ylabel('临时栈文件最大驻留粒子数', fontsize=9)
 ax.set_title('(d) 临时栈文件占用峰值（30 PeV）', fontsize=10)

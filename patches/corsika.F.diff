@@ -54,7 +54,23 @@
  
  C  ADD UP FOR MEAN VALUES
          DO  K = 1, 28
-@@ -10809,6 +10835,8 @@
+@@ -5612,6 +5638,7 @@
+       CALL FSTACKJO(0)
+ #else
+       CLOSE( MEXST )
++      CLOSE( MEXSTD )
+ #endif
+ #if __COAST__
+ #if __COASTUSERLIB__
+@@ -6598,6 +6625,7 @@
+      *           0.D0 ,    0.D0 ,      0.D0 ,    0.D0 , 137.0359991D0 /!50
+ C  RUNPAR , STACKF
+       DATA MONIIN /  5 /, MONIOU /  6 /, MPATAP / 90 /, MEXST / 96 /,
++     *     MEXSTD / 89 /,
+      *     MDEBUG /  6 /, NUCNUC / 11 /, MATMFI / 19 /, MDBASE / 45 /,
+      *     MTABOUT / 46 /,MLONGOUT / 48 /
+ #if __PARALLEL__
+@@ -10809,6 +10837,8 @@
  #define __LONGIINC__
  #define __MAGANGINC__
  #define __MAGNETINC__
@@ -63,7 +79,7 @@
  #define __MUMULTINC__
  #define __NKGIINC__
  #define __OBSPARINC__
-@@ -10902,7 +10930,7 @@
+@@ -10902,7 +10932,7 @@
  
        DOUBLE PRECISION R1,R2
        INTEGER          I,IE,IOBSLV,IS,ISEQ,LENVAL,MMM,MONNEW,NUMERR,
@@ -72,7 +88,7 @@
        CHARACTER        FILEATM*1024
  #if !__STACKIN__
        INTEGER          NNTYP
-@@ -11064,6 +11092,13 @@
+@@ -11064,6 +11094,13 @@
        FNKG    = .TRUE.
        FMOLI   = .TRUE.
        FMUADD  = .FALSE.
@@ -86,7 +102,7 @@
  #if __EHISTORY__
        FEMADD  = .FALSE.
        FNUADD  = .FALSE.
-@@ -12329,6 +12364,48 @@
+@@ -12329,6 +12366,48 @@
        ELSEIF ( LINE(1:6) .EQ. 'MUMULT' ) THEN
          CALL DTCLOG( LINE,IS,FMOLI,'MUMULT',1 )
  
@@ -135,7 +151,91 @@
  #if __MULTITHIN__
  C  GET PARAMETERS FOR MULTIPLE THINNING (SEE 'THINH')
        ELSEIF ( LINE(1:6) .EQ. 'MTHINH' ) THEN
-@@ -26450,6 +26527,7 @@
+@@ -16855,6 +16934,8 @@
+ #if !__PARALLEL__
+       OPEN(UNIT=MEXST,STATUS='SCRATCH',
+      *     FORM='UNFORMATTED',ACCESS='DIRECT',RECL=4*MAXSTK)
++      OPEN(UNIT=MEXSTD,STATUS='SCRATCH',
++     *     FORM='UNFORMATTED',ACCESS='DIRECT',RECL=4*MAXSTK)
+ #else
+ C  STACK FILE WILL BE OPENED ONLY IF NEEDED IN SUBROUTINE FSTACKO
+ #endif
+@@ -16875,6 +16956,8 @@
+ #if !__PARALLEL__
+       OPEN(UNIT=MEXST,STATUS='SCRATCH',
+      *     FORM='UNFORMATTED',ACCESS='DIRECT',RECL=MAXSTK)
++      OPEN(UNIT=MEXSTD,STATUS='SCRATCH',
++     *     FORM='UNFORMATTED',ACCESS='DIRECT',RECL=MAXSTK)
+ #else
+ C  STACK FILE WILL BE OPENED ONLY IF NEEDED IN SUBROUTINE FSTACKO
+ #endif
+@@ -17173,6 +17256,16 @@
+       IF ( MSTACKP .EQ. 0 ) THEN
+ #endif
+         IF ( NOUREC .EQ. 0 ) THEN
++#if !__PARALLEL__ && !__ICECUBE1__ && !__DYNSTACK__
++          IF ( MSTACKPD .GT. 0 .OR. NOURECD .GT. 0 ) THEN
++            IF ( MSTACKPD .EQ. 0 ) THEN
++              READ(MEXSTD,REC=NOURECD) (STACKD(I),I=1,ISTK/2)
++              NOURECD  = NOURECD - 1
++              MSTACKPD = ISTK/2
++            ENDIF
++            GOTO 7878
++          ENDIF
++#endif
+ #if __PARALLEL__
+ C  2ND STACK EMPTY
+          IF ( MSTACKPJ .EQ. 0 .AND. NOURECJ .EQ. 0 ) THEN
+@@ -17323,6 +17416,7 @@
+         ENDIF
+       ENDIF
+ 
++ 7878 CONTINUE
+       NFROM  = NFROM + 1
+       ICOUNT = ICOUNT - 1
+ #if __ICECUBE1__
+@@ -17383,6 +17477,21 @@
+ 
+ #else
+ C  PUT PARTICLE FROM STACK INTO CURPAR
++      IF ( MSTACKP .EQ. 0 .AND. MSTACKPD .GT. 0 ) THEN
++        MSTACKPD = MSTACKPD - MAXLEN - 1
++        DO  J = 0, 8
++          CURPAR(J) = STACKD(MSTACKPD+J+1)
++        ENDDO
++        GEN    = STACKD(MSTACKPD+10)
++        ALEVEL = STACKD(MSTACKPD+11)
++        POLART = STACKD(MSTACKPD+12)
++        POLARF = STACKD(MSTACKPD+13)
++#if __CURVED__
++        CURPAR(14) = STACKD(MSTACKPD+15)
++        CURPAR(15) = STACKD(MSTACKPD+16)
++        CURPAR(16) = STACKD(MSTACKPD+17)
++#endif
++      ELSE
+       MSTACKP = MSTACKP - MAXLEN - 1
+       DO  J = 0, 8
+         CURPAR(J) = STACKI(MSTACKP+J+1)
+@@ -17416,6 +17525,7 @@
+         CURPAR(J) = STACKI(MSTACKP+J+1)
+       ENDDO
+ #endif
++      ENDIF
+ #endif
+       IF ( PAMA(NINT( CURPAR(0) )) .NE. 0.D0 ) THEN
+ #if __THIN__
+@@ -20041,6 +20151,10 @@
+       NOUREC    = 0
+       NOURECMAX = 0
+       NSHIFT    = 0
++      MSTACKPD  = 0
++      NOURECD   = 0
++      NOURECDMAX= 0
++      NSHIFTD   = 0
+       ELEFT     = 0.D0
+       ICOUNT    = 1
+ #if __ICECUBE1__
+@@ -26450,6 +26564,7 @@
  #define __LONGIINC__
  #define __MAGANGINC__
  #define __MULTINC__
@@ -143,7 +243,7 @@
  #define __MUPARTINC__
  #define __NPARTIINC__
  #define __OBSPARINC__
-@@ -26457,6 +26535,7 @@
+@@ -26457,6 +26572,7 @@
  #define __PARPARINC__
  #define __PARPAEINC__
  #define __RUNPARINC__
@@ -151,7 +251,7 @@
  #define __TABLESINC__
  #if __AUGERHIT__
  #define __AUGDETINC__
-@@ -26475,7 +26554,11 @@
+@@ -26475,7 +26591,11 @@
  #include "corsika.h"
  
        DOUBLE PRECISION AUGM,AUGM2,ETOT,FAC1,FAC2,PHIMU,PHIPAR,PTOT,RR2,
@@ -164,7 +264,7 @@
        REAL             EEE,TT,RR,TF
        INTEGER          IIE,IIT,IID
        INTEGER          I,IGG,III,NCOUNT
-@@ -26503,6 +26586,33 @@
+@@ -26503,6 +26623,33 @@
        DATA             NCOUNT / 0 /, AUGM / 1.D0 /, AUGM2 / 1.D0 /
  C-----------------------------------------------------------------------
  
@@ -198,7 +298,7 @@
  #if __THIN__
        IF ( DEBUG ) WRITE(MDEBUG,444) (OUTPAR(I),I=0,9),OUTPAR(13),LEVL
    444 FORMAT(' OUTPT1: OUTPAR=',1P,9E11.3,0P,F13.0,1P,E10.3,I5)
-@@ -27206,6 +27316,21 @@
+@@ -27206,6 +27353,21 @@
          DATAB(LH+5) = OUTPAR(7) * COSANG + OUTPAR(8) * SINANG
          DATAB(LH+6) = OUTPAR(8) * COSANG - OUTPAR(7) * SINANG
          DATAB(LH+7) = OUTPAR(6) * 1.E9
@@ -220,7 +320,7 @@
        ENDIF
  
        IF ( FTABOUT ) THEN
-@@ -35033,6 +35158,7 @@
+@@ -35033,6 +35195,7 @@
  #define __ELABCTINC__
  #define __LONGIINC__
  #define __MUPARTINC__
@@ -228,7 +328,7 @@
  #define __PAMINC__
  #define __PARPARINC__
  #define __PARPAEINC__
-@@ -35040,7 +35166,6 @@
+@@ -35040,7 +35203,6 @@
  #define __THNVARINC__
  #if __AUGERHIST__
  #define __GENERINC__
@@ -236,7 +336,7 @@
  #endif
  #include "corsika.h"
  
-@@ -35656,6 +35781,9 @@
+@@ -35656,6 +35818,9 @@
  *-- Author :    Johannes Knapp, IEKP U Karlsruhe    26/01/1997
  C=======================================================================
  
@@ -246,7 +346,7 @@
        SUBROUTINE TSTEND
  
  C-----------------------------------------------------------------------
-@@ -35669,6 +35797,7 @@
+@@ -35669,6 +35834,7 @@
        IMPLICIT NONE
  #define __BUFFSINC__
  #define __MUPARTINC__
@@ -254,7 +354,7 @@
  #define __PAMINC__
  #define __PARPARINC__
  #define __PARPAEINC__
-@@ -35686,7 +35815,7 @@
+@@ -35686,7 +35852,7 @@
        DOUBLE PRECISION ETOTAL,ETOTAL2,THNMRK,WT_OLD,ETOTALN
        LOGICAL          LABOVE
  #endif
@@ -263,7 +363,7 @@
  #if __MULTITHIN__
        INTEGER          J
  #endif
-@@ -35958,13 +36087,73 @@
+@@ -35958,13 +36124,73 @@
  
  #if !__THIN__
  C  PUT ALL PARTICLES FROM INTERMEDIATE STACK TO REAL STACK
@@ -343,3 +443,94 @@
  #if __ICECUBE1__
        still_interesting = n_interesting.GT.0
  #endif
+@@ -36015,6 +36241,7 @@
+       IMPLICIT NONE
+ #define __BUFFSINC__
+ #define __ETHMAPINC__
++#define __MUPRIINC__
+ #define __PAMINC__
+ #define __PARPARINC__
+ #define __PARPAEINC__
+@@ -36025,13 +36252,21 @@
+ #define __STACKFINC__
+ #include "corsika.h"
+ 
+-      INTEGER          I,ISTK,J
++      INTEGER          I,ISTK,J,ID
++      LOGICAL          LDEF
+       SAVE
+       DATA             ISTK / MAXSTK /
+ #if __DYNSTACK__
+       INTEGER          dyn_return
+ #endif
+ C-----------------------------------------------------------------------
++      ID = NINT(SECPAR(0))
++      LDEF = .FALSE.
++      IF ( IMPRIO .EQ. 2 ) THEN
++        IF ( ID .EQ. 1 .OR. ID .EQ. 2 .OR. ID .EQ. 3 .OR.
++     *       ID .EQ. 7 .OR. ID .EQ. 10 .OR. ID .EQ. 16 )
++     *       LDEF = .TRUE.
++      ENDIF
+ 
+ #if __THIN__
+ #if __PARALLEL__
+@@ -36130,16 +36365,27 @@
+ #endif
+ 
+ #if !__ICECUBE1__ && !__DYNSTACK__
+-      IF ( MSTACKP .GE. ISTK ) THEN
+-#if __PARALLEL__
+-        CALL FSTACKO(1)
+-#endif
+-        WRITE(MEXST,REC=NOUREC+1) (STACKI(I),I=       1,ISTK/2)
+-        WRITE(MEXST,REC=NOUREC+2) (STACKI(I),I=ISTK/2+1,ISTK )
+-        NOUREC    = NOUREC + 2
+-        NOURECMAX = MAX( NOUREC,NOURECMAX )
+-        NSHIFT    = NSHIFT + 2
+-        MSTACKP   = 0
++      IF ( LDEF ) THEN
++        IF ( MSTACKPD .GE. ISTK ) THEN
++          WRITE(MEXSTD,REC=NOURECD+1) (STACKD(I),I=     1,ISTK/2)
++          WRITE(MEXSTD,REC=NOURECD+2) (STACKD(I),I=ISTK/2+1,ISTK)
++          NOURECD    = NOURECD + 2
++          NOURECDMAX = MAX( NOURECD,NOURECDMAX )
++          NSHIFTD    = NSHIFTD + 2
++          MSTACKPD   = 0
++        ENDIF
++      ELSE
++        IF ( MSTACKP .GE. ISTK ) THEN
++#if __PARALLEL__
++          CALL FSTACKO(1)
++#endif
++          WRITE(MEXST,REC=NOUREC+1) (STACKI(I),I=       1,ISTK/2)
++          WRITE(MEXST,REC=NOUREC+2) (STACKI(I),I=ISTK/2+1,ISTK )
++          NOUREC    = NOUREC + 2
++          NOURECMAX = MAX( NOUREC,NOURECMAX )
++          NSHIFT    = NSHIFT + 2
++          MSTACKP   = 0
++        ENDIF
+       ENDIF
+ #endif
+ 
+@@ -36165,10 +36411,17 @@
+       call dynstack_tstout(SECPAR, (1+MAXLEN)*SIZEOF(SECPAR(0)),
+      *        dyn_return)
+ #else
+-      DO  J = 0, MAXLEN
+-        STACKI(MSTACKP+J+1) = SECPAR(J)
+-      ENDDO
+-      MSTACKP = MSTACKP + MAXLEN + 1
++      IF ( LDEF ) THEN
++        DO  J = 0, MAXLEN
++          STACKD(MSTACKPD+J+1) = SECPAR(J)
++        ENDDO
++        MSTACKPD = MSTACKPD + MAXLEN + 1
++      ELSE
++        DO  J = 0, MAXLEN
++          STACKI(MSTACKP+J+1) = SECPAR(J)
++        ENDDO
++        MSTACKP = MSTACKP + MAXLEN + 1
++      ENDIF
+ #endif
+       IF ( PAMA(NINT( SECPAR(0) )) .LE. 0.D0 ) THEN
+ #if __THIN__

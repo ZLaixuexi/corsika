@@ -1,7 +1,7 @@
 {
   "1PeV_m2": {
     "n": 10,
-    "wr_mean": {
+    "main_write": {
       "gamma": 0.0,
       "e+-": 0.0,
       "pi0": 0.0,
@@ -9,8 +9,8 @@
       "K0S": 0.0,
       "other": 0.0
     },
-    "wr_mean_total": 0.0,
-    "wr_mean_bytes": {
+    "main_write_total": 0.0,
+    "main_read": {
       "gamma": 0.0,
       "e+-": 0.0,
       "pi0": 0.0,
@@ -18,8 +18,8 @@
       "K0S": 0.0,
       "other": 0.0
     },
-    "wr_mean_total_bytes": 0.0,
-    "rd_mean": {
+    "main_read_total": 0.0,
+    "main_disk": {
       "gamma": 0.0,
       "e+-": 0.0,
       "pi0": 0.0,
@@ -27,8 +27,26 @@
       "K0S": 0.0,
       "other": 0.0
     },
-    "rd_mean_total": 0.0,
-    "rd_mean_bytes": {
+    "main_disk_total": 0.0,
+    "main_mem": {
+      "gamma": 0.0,
+      "e+-": 0.0,
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 151.4
+    },
+    "main_mem_total": 151.4,
+    "def_write": {
+      "gamma": 197.1,
+      "e+-": 649.8,
+      "pi0": 1430.2,
+      "K0L": 67.3,
+      "K0S": 62.0,
+      "other": 0.0
+    },
+    "def_write_total": 2406.4,
+    "def_read": {
       "gamma": 0.0,
       "e+-": 0.0,
       "pi0": 0.0,
@@ -36,8 +54,26 @@
       "K0S": 0.0,
       "other": 0.0
     },
-    "rd_mean_total_bytes": 0.0,
-    "dm_mean": {
+    "def_read_total": 0.0,
+    "def_disk": {
+      "gamma": 197.1,
+      "e+-": 649.8,
+      "pi0": 1430.2,
+      "K0L": 67.3,
+      "K0S": 62.0,
+      "other": 0.0
+    },
+    "def_disk_total": 2406.4,
+    "def_mem": {
+      "gamma": 51.8,
+      "e+-": 160.7,
+      "pi0": 332.6,
+      "K0L": 18.5,
+      "K0S": 18.0,
+      "other": 0.0
+    },
+    "def_mem_total": 581.6,
+    "main_left": {
       "gamma": 0.0,
       "e+-": 0.0,
       "pi0": 0.0,
@@ -45,251 +81,299 @@
       "K0S": 0.0,
       "other": 0.0
     },
-    "dm_mean_total": 0.0,
-    "dm_mean_bytes": {
-      "gamma": 0.0,
-      "e+-": 0.0,
-      "pi0": 0.0,
-      "K0L": 0.0,
-      "K0S": 0.0,
+    "main_left_total": 0.0,
+    "def_left": {
+      "gamma": 197.1,
+      "e+-": 649.8,
+      "pi0": 1430.2,
+      "K0L": 67.3,
+      "K0S": 62.0,
       "other": 0.0
     },
-    "dm_mean_total_bytes": 0.0,
-    "mm_mean": {
-      "gamma": 7.7,
-      "e+-": 4.0,
-      "pi0": 44.0,
-      "K0L": 7.2,
-      "K0S": 7.7,
-      "other": 150.1
-    },
-    "mm_mean_total": 220.7,
-    "mm_mean_bytes": {
-      "gamma": 1047.2,
-      "e+-": 544.0,
-      "pi0": 5984.0,
-      "K0L": 979.2,
-      "K0S": 1047.2,
-      "other": 20413.6
-    },
-    "mm_mean_total_bytes": 30015.199999999997,
-    "left_mean": {
-      "gamma": 0.0,
-      "e+-": 0.0,
-      "pi0": 0.0,
-      "K0L": 0.0,
-      "K0S": 0.0,
-      "other": 0.0
-    },
-    "left_mean_total": 0.0,
-    "left_mean_bytes": {
-      "gamma": 0.0,
-      "e+-": 0.0,
-      "pi0": 0.0,
-      "K0L": 0.0,
-      "K0S": 0.0,
-      "other": 0.0
-    },
-    "left_mean_total_bytes": 0.0,
-    "blocks_mean": 0.0,
-    "shifts_mean": 0.0,
-    "time_mean": 17.5
-  },
-  "1PeV_m0": {
-    "n": 10,
-    "wr_mean": {
-      "gamma": 0.2,
-      "e+-": 0.0,
-      "pi0": 147.6,
-      "K0L": 0.3,
-      "K0S": 0.3,
-      "other": 56.4
-    },
-    "wr_mean_total": 204.8,
-    "wr_mean_bytes": {
-      "gamma": 27.200000000000003,
-      "e+-": 0.0,
-      "pi0": 20073.6,
-      "K0L": 40.8,
-      "K0S": 40.8,
-      "other": 7670.4
-    },
-    "wr_mean_total_bytes": 27852.800000000003,
-    "rd_mean": {
-      "gamma": 0.2,
-      "e+-": 0.0,
-      "pi0": 147.6,
-      "K0L": 0.3,
-      "K0S": 0.3,
-      "other": 56.4
-    },
-    "rd_mean_total": 204.8,
-    "rd_mean_bytes": {
-      "gamma": 27.200000000000003,
-      "e+-": 0.0,
-      "pi0": 20073.6,
-      "K0L": 40.8,
-      "K0S": 40.8,
-      "other": 7670.4
-    },
-    "rd_mean_total_bytes": 27852.800000000003,
-    "dm_mean": {
-      "gamma": 0.2,
-      "e+-": 0.0,
-      "pi0": 112.8,
-      "K0L": 0.3,
-      "K0S": 0.3,
-      "other": 40.0
-    },
-    "dm_mean_total": 153.6,
-    "dm_mean_bytes": {
-      "gamma": 27.200000000000003,
-      "e+-": 0.0,
-      "pi0": 15340.8,
-      "K0L": 40.8,
-      "K0S": 40.8,
-      "other": 5440.0
-    },
-    "dm_mean_total_bytes": 20889.6,
-    "mm_mean": {
-      "gamma": 5.1,
-      "e+-": 4.5,
-      "pi0": 86.3,
-      "K0L": 3.7,
-      "K0S": 3.5,
-      "other": 115.2
-    },
-    "mm_mean_total": 218.3,
-    "mm_mean_bytes": {
-      "gamma": 693.5999999999999,
-      "e+-": 612.0,
-      "pi0": 11736.8,
-      "K0L": 503.20000000000005,
-      "K0S": 476.0,
-      "other": 15667.2
-    },
-    "mm_mean_total_bytes": 29688.800000000003,
-    "left_mean": {
-      "gamma": 0.0,
-      "e+-": 0.0,
-      "pi0": 0.0,
-      "K0L": 0.0,
-      "K0S": 0.0,
-      "other": 0.0
-    },
-    "left_mean_total": 0.0,
-    "left_mean_bytes": {
-      "gamma": 0.0,
-      "e+-": 0.0,
-      "pi0": 0.0,
-      "K0L": 0.0,
-      "K0S": 0.0,
-      "other": 0.0
-    },
-    "left_mean_total_bytes": 0.0,
-    "blocks_mean": 0.6,
-    "shifts_mean": 0.8,
-    "time_mean": 39.4
+    "def_left_total": 2406.4
   },
   "10PeV_m2": {
     "n": 5,
-    "wr_mean": {
-      "gamma": 7.4,
+    "main_write": {
+      "gamma": 0.0,
       "e+-": 0.0,
-      "pi0": 1207.4,
-      "K0L": 11.0,
-      "K0S": 14.8,
-      "other": 1831.4
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 0.0
     },
-    "wr_mean_total": 3072.0,
-    "wr_mean_bytes": {
-      "gamma": 1006.4000000000001,
+    "main_write_total": 0.0,
+    "main_read": {
+      "gamma": 0.0,
       "e+-": 0.0,
-      "pi0": 164206.40000000002,
-      "K0L": 1496.0,
-      "K0S": 2012.8000000000002,
-      "other": 249070.40000000002
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 0.0
     },
-    "wr_mean_total_bytes": 417792.0,
-    "rd_mean": {
-      "gamma": 6.4,
+    "main_read_total": 0.0,
+    "main_disk": {
+      "gamma": 0.0,
       "e+-": 0.0,
-      "pi0": 1180.4,
-      "K0L": 10.0,
-      "K0S": 12.4,
-      "other": 1760.4
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 0.0
     },
-    "rd_mean_total": 2969.6,
-    "rd_mean_bytes": {
-      "gamma": 870.4000000000001,
+    "main_disk_total": 0.0,
+    "main_mem": {
+      "gamma": 0.0,
       "e+-": 0.0,
-      "pi0": 160534.40000000002,
-      "K0L": 1360.0,
-      "K0S": 1686.4,
-      "other": 239414.40000000002
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 291.4
     },
-    "rd_mean_total_bytes": 403865.6,
-    "dm_mean": {
-      "gamma": 2.8,
+    "main_mem_total": 291.4,
+    "def_write": {
+      "gamma": 3746.6,
+      "e+-": 10218.0,
+      "pi0": 27049.8,
+      "K0L": 1243.2,
+      "K0S": 1262.4,
+      "other": 0.0
+    },
+    "def_write_total": 43520.0,
+    "def_read": {
+      "gamma": 0.0,
       "e+-": 0.0,
-      "pi0": 449.6,
-      "K0L": 3.4,
-      "K0S": 5.2,
-      "other": 668.6
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 0.0
     },
-    "dm_mean_total": 1129.6,
-    "dm_mean_bytes": {
-      "gamma": 380.79999999999995,
+    "def_read_total": 0.0,
+    "def_disk": {
+      "gamma": 3746.6,
+      "e+-": 10218.0,
+      "pi0": 27049.8,
+      "K0L": 1243.2,
+      "K0S": 1262.4,
+      "other": 0.0
+    },
+    "def_disk_total": 43520.0,
+    "def_mem": {
+      "gamma": 65.8,
+      "e+-": 179.2,
+      "pi0": 378.8,
+      "K0L": 26.8,
+      "K0S": 29.0,
+      "other": 0.0
+    },
+    "def_mem_total": 679.6,
+    "main_left": {
+      "gamma": 0.0,
       "e+-": 0.0,
-      "pi0": 61145.600000000006,
-      "K0L": 462.4,
-      "K0S": 707.2,
-      "other": 90929.6
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 0.0
     },
-    "dm_mean_total_bytes": 153625.59999999998,
-    "mm_mean": {
-      "gamma": 12.0,
-      "e+-": 7.0,
-      "pi0": 201.6,
-      "K0L": 13.4,
-      "K0S": 15.8,
-      "other": 337.2
+    "main_left_total": 0.0,
+    "def_left": {
+      "gamma": 3746.6,
+      "e+-": 10218.0,
+      "pi0": 27049.8,
+      "K0L": 1243.2,
+      "K0S": 1262.4,
+      "other": 0.0
     },
-    "mm_mean_total": 587.0,
-    "mm_mean_bytes": {
-      "gamma": 1632.0,
-      "e+-": 952.0,
-      "pi0": 27417.6,
-      "K0L": 1822.4,
-      "K0S": 2148.8,
-      "other": 45859.2
-    },
-    "mm_mean_total_bytes": 79832.0,
-    "left_mean": {
-      "gamma": 1.0,
+    "def_left_total": 43520.0
+  },
+  "30PeV_m2": {
+    "n": 3,
+    "main_write": {
+      "gamma": 0.0,
       "e+-": 0.0,
-      "pi0": 27.0,
-      "K0L": 1.0,
-      "K0S": 2.4,
-      "other": 71.0
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 0.0
     },
-    "left_mean_total": 102.4,
-    "left_mean_bytes": {
-      "gamma": 136.0,
+    "main_write_total": 0.0,
+    "main_read": {
+      "gamma": 0.0,
       "e+-": 0.0,
-      "pi0": 3672.0,
-      "K0L": 136.0,
-      "K0S": 326.4,
-      "other": 9656.0
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 0.0
     },
-    "left_mean_total_bytes": 13926.400000000001,
-    "blocks_mean": 4.4,
-    "shifts_mean": 12.0,
-    "time_mean": 490.4
+    "main_read_total": 0.0,
+    "main_disk": {
+      "gamma": 0.0,
+      "e+-": 0.0,
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 0.0
+    },
+    "main_disk_total": 0.0,
+    "main_mem": {
+      "gamma": 0.0,
+      "e+-": 0.0,
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 296.6666666666667
+    },
+    "main_mem_total": 296.6666666666667,
+    "def_write": {
+      "gamma": 10154.666666666666,
+      "e+-": 27085.333333333332,
+      "pi0": 73977.66666666667,
+      "K0L": 3344.0,
+      "K0S": 3369.0,
+      "other": 0.0
+    },
+    "def_write_total": 117930.66666666667,
+    "def_read": {
+      "gamma": 0.0,
+      "e+-": 0.0,
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 0.0
+    },
+    "def_read_total": 0.0,
+    "def_disk": {
+      "gamma": 10154.666666666666,
+      "e+-": 27085.333333333332,
+      "pi0": 73977.66666666667,
+      "K0L": 3344.0,
+      "K0S": 3369.0,
+      "other": 0.0
+    },
+    "def_disk_total": 117930.66666666667,
+    "def_mem": {
+      "gamma": 71.33333333333333,
+      "e+-": 183.66666666666666,
+      "pi0": 388.3333333333333,
+      "K0L": 30.0,
+      "K0S": 28.333333333333332,
+      "other": 0.0
+    },
+    "def_mem_total": 701.6666666666666,
+    "main_left": {
+      "gamma": 0.0,
+      "e+-": 0.0,
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 0.0
+    },
+    "main_left_total": 0.0,
+    "def_left": {
+      "gamma": 10154.666666666666,
+      "e+-": 27085.333333333332,
+      "pi0": 73977.66666666667,
+      "K0L": 3344.0,
+      "K0S": 3369.0,
+      "other": 0.0
+    },
+    "def_left_total": 117930.66666666667
+  },
+  "100TeV_m2": {
+    "n": 10,
+    "main_write": {
+      "gamma": 0.0,
+      "e+-": 0.0,
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 0.0
+    },
+    "main_write_total": 0.0,
+    "main_read": {
+      "gamma": 0.0,
+      "e+-": 0.0,
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 0.0
+    },
+    "main_read_total": 0.0,
+    "main_disk": {
+      "gamma": 0.0,
+      "e+-": 0.0,
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 0.0
+    },
+    "main_disk_total": 0.0,
+    "main_mem": {
+      "gamma": 0.0,
+      "e+-": 0.0,
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 126.8
+    },
+    "main_mem_total": 126.8,
+    "def_write": {
+      "gamma": 272.7,
+      "e+-": 944.6,
+      "pi0": 1983.0,
+      "K0L": 89.6,
+      "K0S": 89.3,
+      "other": 0.0
+    },
+    "def_write_total": 3379.2,
+    "def_read": {
+      "gamma": 272.7,
+      "e+-": 944.6,
+      "pi0": 1983.0,
+      "K0L": 89.6,
+      "K0S": 89.3,
+      "other": 0.0
+    },
+    "def_read_total": 3379.2,
+    "def_disk": {
+      "gamma": 265.3,
+      "e+-": 916.8,
+      "pi0": 1924.1,
+      "K0L": 86.8,
+      "K0S": 85.9,
+      "other": 0.0
+    },
+    "def_disk_total": 3278.9,
+    "def_mem": {
+      "gamma": 54.5,
+      "e+-": 170.8,
+      "pi0": 325.5,
+      "K0L": 19.3,
+      "K0S": 19.6,
+      "other": 0.0
+    },
+    "def_mem_total": 589.7,
+    "main_left": {
+      "gamma": 0.0,
+      "e+-": 0.0,
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 0.0
+    },
+    "main_left_total": 0.0,
+    "def_left": {
+      "gamma": 0.0,
+      "e+-": 0.0,
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 0.0
+    },
+    "def_left_total": 0.0
   },
   "10PeV_m0": {
     "n": 5,
-    "wr_mean": {
+    "main_write": {
       "gamma": 4.6,
       "e+-": 0.0,
       "pi0": 3430.6,
@@ -297,17 +381,8 @@
       "K0S": 6.6,
       "other": 1367.6
     },
-    "wr_mean_total": 4812.8,
-    "wr_mean_bytes": {
-      "gamma": 625.5999999999999,
-      "e+-": 0.0,
-      "pi0": 466561.6,
-      "K0L": 462.4,
-      "K0S": 897.5999999999999,
-      "other": 185993.59999999998
-    },
-    "wr_mean_total_bytes": 654540.8,
-    "rd_mean": {
+    "main_write_total": 4812.8,
+    "main_read": {
       "gamma": 4.6,
       "e+-": 0.0,
       "pi0": 3430.6,
@@ -315,17 +390,8 @@
       "K0S": 6.6,
       "other": 1367.6
     },
-    "rd_mean_total": 4812.8,
-    "rd_mean_bytes": {
-      "gamma": 625.5999999999999,
-      "e+-": 0.0,
-      "pi0": 466561.6,
-      "K0L": 462.4,
-      "K0S": 897.5999999999999,
-      "other": 185993.59999999998
-    },
-    "rd_mean_total_bytes": 654540.8,
-    "dm_mean": {
+    "main_read_total": 4812.8,
+    "main_disk": {
       "gamma": 2.6,
       "e+-": 0.0,
       "pi0": 1616.4,
@@ -333,17 +399,8 @@
       "K0S": 3.6,
       "other": 641.0
     },
-    "dm_mean_total": 2265.6,
-    "dm_mean_bytes": {
-      "gamma": 353.6,
-      "e+-": 0.0,
-      "pi0": 219830.40000000002,
-      "K0L": 272.0,
-      "K0S": 489.6,
-      "other": 87176.0
-    },
-    "dm_mean_total_bytes": 308121.6,
-    "mm_mean": {
+    "main_disk_total": 2265.6,
+    "main_mem": {
       "gamma": 7.4,
       "e+-": 5.4,
       "pi0": 316.2,
@@ -351,17 +408,8 @@
       "K0S": 8.0,
       "other": 214.8
     },
-    "mm_mean_total": 557.6,
-    "mm_mean_bytes": {
-      "gamma": 1006.4000000000001,
-      "e+-": 734.4000000000001,
-      "pi0": 43003.2,
-      "K0L": 788.8,
-      "K0S": 1088.0,
-      "other": 29212.800000000003
-    },
-    "mm_mean_total_bytes": 75833.6,
-    "left_mean": {
+    "main_mem_total": 557.6,
+    "main_left": {
       "gamma": 0.0,
       "e+-": 0.0,
       "pi0": 0.0,
@@ -369,8 +417,8 @@
       "K0S": 0.0,
       "other": 0.0
     },
-    "left_mean_total": 0.0,
-    "left_mean_bytes": {
+    "main_left_total": 0.0,
+    "def_write": {
       "gamma": 0.0,
       "e+-": 0.0,
       "pi0": 0.0,
@@ -378,110 +426,47 @@
       "K0S": 0.0,
       "other": 0.0
     },
-    "left_mean_total_bytes": 0.0,
-    "blocks_mean": 8.8,
-    "shifts_mean": 18.8,
-    "time_mean": 686.0
-  },
-  "30PeV_m2": {
-    "n": 3,
-    "wr_mean": {
-      "gamma": 16.0,
+    "def_write_total": 0.0,
+    "def_read": {
+      "gamma": 0.0,
       "e+-": 0.0,
-      "pi0": 3499.3333333333335,
-      "K0L": 26.333333333333332,
-      "K0S": 23.333333333333332,
-      "other": 5480.333333333333
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 0.0
     },
-    "wr_mean_total": 9045.333333333334,
-    "wr_mean_bytes": {
-      "gamma": 2176.0,
+    "def_read_total": 0.0,
+    "def_disk": {
+      "gamma": 0.0,
       "e+-": 0.0,
-      "pi0": 475909.3333333334,
-      "K0L": 3581.333333333333,
-      "K0S": 3173.333333333333,
-      "other": 745325.3333333333
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 0.0
     },
-    "wr_mean_total_bytes": 1230165.3333333335,
-    "rd_mean": {
-      "gamma": 12.666666666666666,
+    "def_disk_total": 0.0,
+    "def_mem": {
+      "gamma": 0.0,
       "e+-": 0.0,
-      "pi0": 3477.3333333333335,
-      "K0L": 20.333333333333332,
-      "K0S": 19.333333333333332,
-      "other": 5345.0
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 0.0
     },
-    "rd_mean_total": 8874.666666666666,
-    "rd_mean_bytes": {
-      "gamma": 1722.6666666666665,
+    "def_mem_total": 0.0,
+    "def_left": {
+      "gamma": 0.0,
       "e+-": 0.0,
-      "pi0": 472917.3333333334,
-      "K0L": 2765.333333333333,
-      "K0S": 2629.333333333333,
-      "other": 726920.0
+      "pi0": 0.0,
+      "K0L": 0.0,
+      "K0S": 0.0,
+      "other": 0.0
     },
-    "rd_mean_total_bytes": 1206954.6666666665,
-    "dm_mean": {
-      "gamma": 5.0,
-      "e+-": 0.0,
-      "pi0": 1288.3333333333333,
-      "K0L": 11.0,
-      "K0S": 8.0,
-      "other": 1855.3333333333333
-    },
-    "dm_mean_total": 3167.6666666666665,
-    "dm_mean_bytes": {
-      "gamma": 680.0,
-      "e+-": 0.0,
-      "pi0": 175213.3333333333,
-      "K0L": 1496.0,
-      "K0S": 1088.0,
-      "other": 252325.3333333333
-    },
-    "dm_mean_total_bytes": 430802.6666666666,
-    "mm_mean": {
-      "gamma": 11.333333333333334,
-      "e+-": 5.333333333333333,
-      "pi0": 222.66666666666666,
-      "K0L": 15.666666666666666,
-      "K0S": 14.333333333333334,
-      "other": 396.3333333333333
-    },
-    "mm_mean_total": 665.6666666666666,
-    "mm_mean_bytes": {
-      "gamma": 1541.3333333333335,
-      "e+-": 725.3333333333333,
-      "pi0": 30282.666666666664,
-      "K0L": 2130.6666666666665,
-      "K0S": 1949.3333333333335,
-      "other": 53901.33333333333
-    },
-    "mm_mean_total_bytes": 90530.66666666666,
-    "left_mean": {
-      "gamma": 3.3333333333333335,
-      "e+-": 0.0,
-      "pi0": 22.0,
-      "K0L": 6.0,
-      "K0S": 4.0,
-      "other": 135.33333333333334
-    },
-    "left_mean_total": 170.66666666666666,
-    "left_mean_bytes": {
-      "gamma": 453.33333333333337,
-      "e+-": 0.0,
-      "pi0": 2992.0,
-      "K0L": 816.0,
-      "K0S": 544.0,
-      "other": 18405.333333333336
-    },
-    "left_mean_total_bytes": 23210.666666666664,
-    "blocks_mean": 12.333333333333334,
-    "shifts_mean": 35.333333333333336,
-    "time_mean": 1030.0
+    "def_left_total": 0.0
   },
   "30PeV_m0": {
     "n": 3,
-    "wr_mean": {
+    "main_write": {
       "gamma": 7.0,
       "e+-": 0.0,
       "pi0": 16753.0,
@@ -489,17 +474,8 @@
       "K0S": 16.333333333333332,
       "other": 6760.0
     },
-    "wr_mean_total": 23552.0,
-    "wr_mean_bytes": {
-      "gamma": 952.0,
-      "e+-": 0.0,
-      "pi0": 2278408.0,
-      "K0L": 2130.6666666666665,
-      "K0S": 2221.333333333333,
-      "other": 919360.0
-    },
-    "wr_mean_total_bytes": 3203072.0,
-    "rd_mean": {
+    "main_write_total": 23552.0,
+    "main_read": {
       "gamma": 7.0,
       "e+-": 0.0,
       "pi0": 16753.0,
@@ -507,17 +483,8 @@
       "K0S": 16.333333333333332,
       "other": 6760.0
     },
-    "rd_mean_total": 23552.0,
-    "rd_mean_bytes": {
-      "gamma": 952.0,
-      "e+-": 0.0,
-      "pi0": 2278408.0,
-      "K0L": 2130.6666666666665,
-      "K0S": 2221.333333333333,
-      "other": 919360.0
-    },
-    "rd_mean_total_bytes": 3203072.0,
-    "dm_mean": {
+    "main_read_total": 23552.0,
+    "main_disk": {
       "gamma": 2.3333333333333335,
       "e+-": 0.0,
       "pi0": 6262.666666666667,
@@ -525,17 +492,8 @@
       "K0S": 6.666666666666667,
       "other": 2426.3333333333335
     },
-    "dm_mean_total": 8705.0,
-    "dm_mean_bytes": {
-      "gamma": 317.33333333333337,
-      "e+-": 0.0,
-      "pi0": 851722.6666666667,
-      "K0L": 952.0,
-      "K0S": 906.6666666666667,
-      "other": 329981.3333333334
-    },
-    "dm_mean_total_bytes": 1183880.0,
-    "mm_mean": {
+    "main_disk_total": 8705.0,
+    "main_mem": {
       "gamma": 6.333333333333333,
       "e+-": 7.333333333333333,
       "pi0": 397.0,
@@ -543,17 +501,8 @@
       "K0S": 7.666666666666667,
       "other": 250.66666666666666
     },
-    "mm_mean_total": 676.3333333333334,
-    "mm_mean_bytes": {
-      "gamma": 861.3333333333333,
-      "e+-": 997.3333333333333,
-      "pi0": 53992.0,
-      "K0L": 997.3333333333333,
-      "K0S": 1042.6666666666667,
-      "other": 34090.666666666664
-    },
-    "mm_mean_total_bytes": 91981.33333333334,
-    "left_mean": {
+    "main_mem_total": 676.3333333333334,
+    "main_left": {
       "gamma": 0.0,
       "e+-": 0.0,
       "pi0": 0.0,
@@ -561,8 +510,8 @@
       "K0S": 0.0,
       "other": 0.0
     },
-    "left_mean_total": 0.0,
-    "left_mean_bytes": {
+    "main_left_total": 0.0,
+    "def_write": {
       "gamma": 0.0,
       "e+-": 0.0,
       "pi0": 0.0,
@@ -570,14 +519,8 @@
       "K0S": 0.0,
       "other": 0.0
     },
-    "left_mean_total_bytes": 0.0,
-    "blocks_mean": 34.0,
-    "shifts_mean": 92.0,
-    "time_mean": 2529.0
-  },
-  "100TeV_m2": {
-    "n": 20,
-    "wr_mean": {
+    "def_write_total": 0.0,
+    "def_read": {
       "gamma": 0.0,
       "e+-": 0.0,
       "pi0": 0.0,
@@ -585,8 +528,8 @@
       "K0S": 0.0,
       "other": 0.0
     },
-    "wr_mean_total": 0.0,
-    "wr_mean_bytes": {
+    "def_read_total": 0.0,
+    "def_disk": {
       "gamma": 0.0,
       "e+-": 0.0,
       "pi0": 0.0,
@@ -594,8 +537,8 @@
       "K0S": 0.0,
       "other": 0.0
     },
-    "wr_mean_total_bytes": 0.0,
-    "rd_mean": {
+    "def_disk_total": 0.0,
+    "def_mem": {
       "gamma": 0.0,
       "e+-": 0.0,
       "pi0": 0.0,
@@ -603,8 +546,8 @@
       "K0S": 0.0,
       "other": 0.0
     },
-    "rd_mean_total": 0.0,
-    "rd_mean_bytes": {
+    "def_mem_total": 0.0,
+    "def_left": {
       "gamma": 0.0,
       "e+-": 0.0,
       "pi0": 0.0,
@@ -612,159 +555,6 @@
       "K0S": 0.0,
       "other": 0.0
     },
-    "rd_mean_total_bytes": 0.0,
-    "dm_mean": {
-      "gamma": 0.0,
-      "e+-": 0.0,
-      "pi0": 0.0,
-      "K0L": 0.0,
-      "K0S": 0.0,
-      "other": 0.0
-    },
-    "dm_mean_total": 0.0,
-    "dm_mean_bytes": {
-      "gamma": 0.0,
-      "e+-": 0.0,
-      "pi0": 0.0,
-      "K0L": 0.0,
-      "K0S": 0.0,
-      "other": 0.0
-    },
-    "dm_mean_total_bytes": 0.0,
-    "mm_mean": {
-      "gamma": 7.45,
-      "e+-": 4.05,
-      "pi0": 72.25,
-      "K0L": 7.25,
-      "K0S": 7.5,
-      "other": 133.45
-    },
-    "mm_mean_total": 231.95,
-    "mm_mean_bytes": {
-      "gamma": 1013.2,
-      "e+-": 550.8,
-      "pi0": 9826.0,
-      "K0L": 986.0,
-      "K0S": 1020.0,
-      "other": 18149.199999999997
-    },
-    "mm_mean_total_bytes": 31545.199999999997,
-    "left_mean": {
-      "gamma": 0.0,
-      "e+-": 0.0,
-      "pi0": 0.0,
-      "K0L": 0.0,
-      "K0S": 0.0,
-      "other": 0.0
-    },
-    "left_mean_total": 0.0,
-    "left_mean_bytes": {
-      "gamma": 0.0,
-      "e+-": 0.0,
-      "pi0": 0.0,
-      "K0L": 0.0,
-      "K0S": 0.0,
-      "other": 0.0
-    },
-    "left_mean_total_bytes": 0.0,
-    "blocks_mean": 0.0,
-    "shifts_mean": 0.0,
-    "time_mean": 43.75
-  },
-  "100TeV_m0": {
-    "n": 10,
-    "wr_mean": {
-      "gamma": 0.0,
-      "e+-": 0.0,
-      "pi0": 0.0,
-      "K0L": 0.0,
-      "K0S": 0.0,
-      "other": 0.0
-    },
-    "wr_mean_total": 0.0,
-    "wr_mean_bytes": {
-      "gamma": 0.0,
-      "e+-": 0.0,
-      "pi0": 0.0,
-      "K0L": 0.0,
-      "K0S": 0.0,
-      "other": 0.0
-    },
-    "wr_mean_total_bytes": 0.0,
-    "rd_mean": {
-      "gamma": 0.0,
-      "e+-": 0.0,
-      "pi0": 0.0,
-      "K0L": 0.0,
-      "K0S": 0.0,
-      "other": 0.0
-    },
-    "rd_mean_total": 0.0,
-    "rd_mean_bytes": {
-      "gamma": 0.0,
-      "e+-": 0.0,
-      "pi0": 0.0,
-      "K0L": 0.0,
-      "K0S": 0.0,
-      "other": 0.0
-    },
-    "rd_mean_total_bytes": 0.0,
-    "dm_mean": {
-      "gamma": 0.0,
-      "e+-": 0.0,
-      "pi0": 0.0,
-      "K0L": 0.0,
-      "K0S": 0.0,
-      "other": 0.0
-    },
-    "dm_mean_total": 0.0,
-    "dm_mean_bytes": {
-      "gamma": 0.0,
-      "e+-": 0.0,
-      "pi0": 0.0,
-      "K0L": 0.0,
-      "K0S": 0.0,
-      "other": 0.0
-    },
-    "dm_mean_total_bytes": 0.0,
-    "mm_mean": {
-      "gamma": 4.9,
-      "e+-": 4.1,
-      "pi0": 67.1,
-      "K0L": 4.1,
-      "K0S": 3.9,
-      "other": 82.2
-    },
-    "mm_mean_total": 166.3,
-    "mm_mean_bytes": {
-      "gamma": 666.4000000000001,
-      "e+-": 557.5999999999999,
-      "pi0": 9125.599999999999,
-      "K0L": 557.5999999999999,
-      "K0S": 530.4,
-      "other": 11179.2
-    },
-    "mm_mean_total_bytes": 22616.800000000003,
-    "left_mean": {
-      "gamma": 0.0,
-      "e+-": 0.0,
-      "pi0": 0.0,
-      "K0L": 0.0,
-      "K0S": 0.0,
-      "other": 0.0
-    },
-    "left_mean_total": 0.0,
-    "left_mean_bytes": {
-      "gamma": 0.0,
-      "e+-": 0.0,
-      "pi0": 0.0,
-      "K0L": 0.0,
-      "K0S": 0.0,
-      "other": 0.0
-    },
-    "left_mean_total_bytes": 0.0,
-    "blocks_mean": 0.0,
-    "shifts_mean": 0.0,
-    "time_mean": 44.9
+    "def_left_total": 0.0
   }
 }

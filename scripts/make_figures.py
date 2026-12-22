@@ -40,7 +40,7 @@ x = np.arange(len(energies)); w = 0.34
 b1 = ax.bar(x - w/2, orig_t, w, color=C_ORIG, label='原版完整簇射', zorder=3)
 b2 = ax.bar(x + w/2, v5_t, w, color=C_V5, label='v5 (MUPRI=2 + MUCUT)', zorder=3)
 ax.set_yscale('log')
-ax.set_ylim(10, 30000)
+ax.set_ylim(0.1, 30000)
 ax.set_xticks(x); ax.set_xticklabels(energies)
 ax.set_ylabel('每事例平均耗时 (s，对数轴)')
 ax.set_title('(a) 1/10/30 PeV 质子（各 100 事例）', fontsize=10.5)
@@ -48,7 +48,7 @@ ax.grid(axis='y', which='both', alpha=0.25, zorder=0)
 for i in range(len(x)):
     ax.text(x[i]-w/2, orig_t[i]*1.12, f'{orig_t[i]:.1f}', ha='center', va='bottom', fontsize=8.5)
     ax.text(x[i]+w/2, v5_t[i]*1.12, f'{v5_t[i]:.1f}', ha='center', va='bottom', fontsize=8.5)
-    ax.text(x[i]+w/2, v5_t[i]*1.55, f'省 {save[i]:.1f}%', ha='center', va='bottom', fontsize=8.5, color='#191919',
+    ax.text(x[i]+w/2, v5_t[i]*2.2, f'省 {save[i]:.1f}%', ha='center', va='bottom', fontsize=8.5, color='#191919',
             bbox=dict(boxstyle='round,pad=0.2', fc='white', ec='none', alpha=0.8))
 ax.legend(fontsize=8.5, frameon=False, loc='upper left')
 
@@ -64,32 +64,6 @@ ax.text(0, o100+1.0, f'{o100:.1f}', ha='center', va='bottom', fontsize=8.5)
 ax.text(1, v100+1.0, f'{v100:.1f}', ha='center', va='bottom', fontsize=8.5)
 fig.tight_layout()
 fig.savefig(os.path.join(OUT, 'fig1_runtime.png'))
-plt.close(fig)
-
-# ---------- Figure 2: disk usage ----------
-labels = ['1 PeV', '10 PeV', '30 PeV', '100 TeV']
-orig_dat = [53.0, 684.0, 2400.0, 5.0]
-v5_dat = [summary[k]['dat_mean_MB'] for k in ['1PeV', '10PeV', '30PeV', '100TeV']]
-ratio = [o/v for o, v in zip(orig_dat, v5_dat)]
-
-fig, ax = plt.subplots(figsize=(8.6, 4.2), dpi=150)
-x = np.arange(len(labels)); w = 0.34
-ax.bar(x - w/2, orig_dat, w, color=C_ORIG, label='原版完整簇射 DAT', zorder=3)
-ax.bar(x + w/2, v5_dat, w, color=C_V5, label='v5 DAT (平均)', zorder=3)
-ax.set_yscale('log')
-ax.set_ylim(1, 8000)
-ax.set_xticks(x); ax.set_xticklabels(labels)
-ax.set_ylabel('单事例 DAT 大小 (MB，对数轴)')
-ax.set_title('单事例 DAT 文件大小对比（原版完整簇射 vs v5）', fontsize=11)
-ax.grid(axis='y', which='both', alpha=0.25, zorder=0)
-for i in range(len(x)):
-    ax.text(x[i]-w/2, orig_dat[i]*1.12, f'{orig_dat[i]:g}', ha='center', va='bottom', fontsize=8)
-    ax.text(x[i]+w/2, v5_dat[i]*1.12, f'{v5_dat[i]:.1f}', ha='center', va='bottom', fontsize=8)
-    ax.text(x[i]+w/2, max(orig_dat[i], v5_dat[i])*1.55, f'缩小 {ratio[i]:.1f}×', ha='center', va='bottom', fontsize=8.5,
-            bbox=dict(boxstyle='round,pad=0.2', fc='white', ec='none', alpha=0.8))
-ax.legend(fontsize=8.5, frameon=False, loc='upper left')
-fig.tight_layout()
-fig.savefig(os.path.join(OUT, 'fig2_disk.png'))
 plt.close(fig)
 
 # ---------- Figure 3: 100 TeV validation distributions ----------
@@ -143,7 +117,7 @@ for lab in ['1PeV', '10PeV', '30PeV']:
     ax.annotate(labels_c[lab], xy=(t[-1], q50[-1]), xytext=(6, 0),
                 textcoords='offset points', fontsize=8.5, color='#191919', va='center')
 ax.set_xscale('log'); ax.set_yscale('log')
-ax.set_xlim(1e-2, 5000)
+ax.set_xlim(1e-2, 100)
 ax.set_ylim(1, 1e5)
 ax.set_xlabel('模拟耗时（s，相对首个计数 μ 子）', fontsize=10)
 ax.set_ylabel('累计到达观测面的 μ 数（$E_{\\rm kin}\\geq1$ GeV）', fontsize=10)

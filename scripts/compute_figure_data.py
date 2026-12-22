@@ -27,7 +27,7 @@ def counts(f):
 orig, v5 = [], []
 for i in range(200):
     a = counts(f'{ROOT}/v4_test/100tev/A_orig/DAT{7000+i:06d}')
-    b = counts(f'{ROOT}/v5_test/100tev/DAT{8300+i:06d}')
+    b = counts(f'{ROOT}/v5_test/new_100tev/DAT{8300+i:06d}')
     if a and b:
         orig.append(a); v5.append(b)
 np.savez(os.path.join(ROOT, 'corsika-v5-github/data/validation_100tev_counts.npz'),
@@ -50,7 +50,7 @@ def parse_curve(out):
     return ts, ks
 
 curves = {}
-for lab, d in [('1PeV', 's1pev_n700'), ('10PeV', 's10pev_n12600'), ('30PeV', 's30pev_n34600')]:
+for lab, d in [('1PeV', 'new_s1pev_n700'), ('10PeV', 'new_s10pev_n12600'), ('30PeV', 'new_s30pev_n34600')]:
     cs = []
     for out in sorted(glob.glob(f'{ROOT}/v5_test/{d}/RUN*.out')):
         if 'END OF RUN' not in open(out, errors='ignore').read():

@@ -28,7 +28,7 @@ def counts(f):
 orig, v5 = [], []
 for i in range(100):
     a = counts(f'{ROOT}/v3_test/d1pev/q100/DAT{4000+i:06d}')
-    b = counts(f'{ROOT}/v5_test/full_1pev/DAT{66000+i:06d}')
+    b = counts(f'{ROOT}/v5_test/new_full_1pev/DAT{66000+i:06d}')
     if a and b:
         orig.append(a); v5.append(b)
 orig = np.array(orig); v5 = np.array(v5)
