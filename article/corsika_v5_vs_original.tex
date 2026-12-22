@@ -238,7 +238,7 @@ $N_{\rm em}=N_\gamma+N_{e^\pm}$ & $2.218\times10^6\pm4.61\times10^5$ & $2.207\ti
 
 \subsection{测试条件与耗时}
 
-表~\ref{tab:perf} 给出 v5（\texttt{MUPRI=2}，\texttt{MUCUT n 1.0 1}）与原版完整簇射的耗时对比。测试条件为原初质子、\texttt{OBSLEV 300000}\,cm、\texttt{ECUTS 0.3 0.3 0.003 0.003}；1/10/30\,PeV 的阈值分别取 $\gamma$ 原初事例 $\mu$ 子数分布的 95\% 分位（700、12600、34600），每个能量点各 100 个事例；原版基准为同能量 100 个完整簇射事例（100\,TeV 为 200 事例）。耗时取自 CORSIKA 输出中的 \texttt{TOTAL TIME USED}。
+表~\ref{tab:perf} 给出 v5（\texttt{MUPRI=2}，\texttt{MUCUT n 1.0 1}）与原版完整簇射的耗时对比。测试条件为原初质子、\texttt{OBSLEV 300000}\,cm、\texttt{ECUTS 0.3 0.3 0.003 0.003}。1/10/30\,PeV 的 \texttt{MUCUT} 阈值来自原版 CORSIKA 对同能量 $\gamma$ 原初事例的完整簇射模拟（各 100 个事例，其中 30\,PeV 有 98 个完整事例）：统计观测面动能 $E_{\rm kin}\ge1$\,GeV 的 $\mu$ 子数，其 95\% 分位数分别为 688.65、12519.75、34597.65，取整后作为阈值 700、12600、34600。这样约 95\% 的 $\gamma$ 事例能达到阈值，而质子事例几乎全部超过阈值（原版质子完整簇射的 $N_\mu$ 中位数分别为 9352、72839、198749）。每个能量点各 100 个事例；原版基准为同能量 100 个完整簇射事例（100\,TeV 为 200 事例）。耗时取自 CORSIKA 输出中的 \texttt{TOTAL TIME USED}。
 
 \begin{table}[htbp]
 \centering
