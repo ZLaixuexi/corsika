@@ -154,6 +154,25 @@ v5 支持三种处理顺序（表~\ref{tab:mupri}）：
 
 v5 同时对 \texttt{MUPRI} 参数做了范围检查：若取值不在 0--2 之间，自动回退为 0，并在日志中打印当前模式说明。
 
+\subsection{v5 整体流程}
+
+v5 从输入卡解析到事例结束的完整流程如图~\ref{fig:flow} 所示，主要步骤如下：
+\begin{enumerate}
+  \item \textbf{读输入卡与事例初始化}：读取 \texttt{MUCUT n E m} 和 \texttt{MUPRI 0/1/2}。每个事例开始时调用 \texttt{ISTACK}，清空主栈 \texttt{STACKI} 和延迟栈 \texttt{STACKD} 的指针、临时栈记录数 \texttt{NOUREC}/\texttt{NOURECD}，并重置 \texttt{NMUCNT=0}、\texttt{LMUFLAG=.FALSE.}。
+  \item \textbf{次级粒子产生与压栈}：原初粒子或当前粒子发生相互作用/衰变后，次级粒子先存入中间栈 \texttt{STACKINT}，再由 \texttt{TSTEND} 逐个交给 \texttt{TSTOUT}。\texttt{MUPRI=2} 时，\texttt{TSTOUT} 判断粒子是否为延迟电磁类（$\gamma$、$e^\pm$、$\pi^0$、$K^0_L$、$K^0_S$）：是则压入延迟栈 \texttt{STACKD}，满 512 个粒子时写延迟栈临时文件 \texttt{MEXSTD}；否则压入主栈 \texttt{STACKI}，满 512 个粒子时写主栈临时文件 \texttt{MEXST}。\texttt{MUPRI=0/1} 时所有粒子都进入主栈（\texttt{MUPRI=1} 在 \texttt{TSTEND} 中按“其他→强子→$\pi^\pm$→$\mu$”的逆序压栈）。
+  \item \textbf{取下一个粒子}：\texttt{FSTACK} 先检查主栈（内存 \texttt{MSTACKP>0} 或主栈临时文件 \texttt{NOUREC>0}），只要主栈非空就从主栈取出粒子；只有主栈彻底为空时，才检查延迟栈（内存 \texttt{MSTACKPD>0} 或延迟栈临时文件 \texttt{NOURECD>0}），从延迟栈取出粒子；两栈都为空则当前事例结束。
+  \item \textbf{处理当前粒子}：按粒子类型进行输运、相互作用或衰变；$\gamma$、$e^\pm$ 交给 EGS4/NKG 处理，$\pi^0$、$K^0_L$、$K^0_S$ 按衰变过程处理，产生的非延迟粒子回到主栈、延迟粒子回到延迟栈。
+  \item \textbf{观测面 $\mu$ 子计数}：$\mu^\pm$ 到达观测面且动能 $E_{\rm kin}\ge\texttt{EMUCUT}$ 时，\texttt{NMUCNT} 加 1，打印 \texttt{MUCUT-MUON}；写入 \texttt{DAT} 时打印 \texttt{MUCUT-WRITTEN}。若 $m=1$ 且 \texttt{NMUCNT} 达到阈值 $N$，置 \texttt{LMUFLAG=.TRUE.}。
+  \item \textbf{终止判断与事例结束}：若 \texttt{LMUFLAG} 为真，主循环令 \texttt{IRET1=1}，进入 \texttt{FINISHSHOWER} 提前结束事例，丢弃主栈和延迟栈中尚未处理的粒子；否则继续取下一个粒子或处理新产生的次级粒子。所有事例结束后关闭并删除临时栈文件 \texttt{MEXST}、\texttt{MEXSTD}。
+\end{enumerate}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.66\linewidth]{figures/v5_flowchart.png}
+\caption{v5 程序流程图：输入卡、事例初始化、\texttt{TSTEND}/\texttt{TSTOUT} 压栈与分流、\texttt{FSTACK} 取粒子顺序、粒子处理与 \texttt{MUCUT} 计数、提前终止和事例结束。}
+\label{fig:flow}
+\end{figure}
+
 \section{正确性与一致性验证}
 
 \subsection{默认配置逐粒子一致}
