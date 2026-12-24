@@ -1,0 +1,47 @@
+digraph v5flow {
+  rankdir=TB;
+  graph [fontname="Noto Sans CJK SC", fontsize=11, bgcolor="white", pad=0.3, nodesep=0.35, ranksep=0.45, splines=ortho];
+  node  [fontname="Noto Sans CJK SC", fontsize=10, shape=box, style="rounded,filled", fillcolor="#EAF2FB", color="#4A78A8", penwidth=1.1, margin="0.12,0.07"];
+  edge  [fontname="Noto Sans CJK SC", fontsize=9, color="#555555", arrowsize=0.7];
+
+  start [label="开始运行", shape=oval, fillcolor="#D8E8D8", color="#4E7A4E"];
+  input [label="读输入卡\nMUCUT n E m（m 可省略，默认 0）\nMUPRI 0/1/2（默认 0）"];
+  init  [label="事例开始 ISTACK\n清空主栈 STACKI / 延迟栈 STACKD 指针\nNOUREC=NOURECD=0，NMUCNT=0，LMUFLAG=.FALSE."];
+  primary [label="原初粒子入射 / 粒子输运\n相互作用或衰变产生次级粒子 → STACKINT"];
+  tstend [label="TSTEND：处理本批次次级粒子\nMUPRI=1：按 其他→强子→π±→μ 压主栈\nMUPRI=2：延迟类交 TSTOUT 分流"];
+  tstout [label="TSTOUT：逐粒子压栈", shape=diamond, style="filled", fillcolor="#FFF2CC", color="#B08A3E"];
+  pushd [label="压入延迟栈 STACKD\n满 512 个粒子 → 写 MEXSTD，MSTACKPD=0"];
+  pushm [label="压入主栈 STACKI\n满 512 个粒子 → 写 MEXST，MSTACKP=0"];
+  fstack [label="FSTACK：取下一个待处理粒子", shape=diamond, style="filled", fillcolor="#FFF2CC", color="#B08A3E"];
+  popm [label="主栈非空？\nMSTACKP>0 或 NOUREC>0\n是：从 STACKI / MEXST 取出（LIFO）"];
+  popd [label="主栈空，延迟栈非空？\nMSTACKPD>0 或 NOURECD>0\n是：从 STACKD / MEXSTD 取出（LIFO）"];
+  endev [label="两栈均空：事例结束\nFINISHSHOWER", shape=oval, fillcolor="#F5D6D6", color="#9A4A4A"];
+  process [label="处理当前粒子\n输运 / 相互作用 / 衰变\n（γ、e± 交给 EGS4/NKG；π0、K0 衰变）"];
+  mucheck [label="到达观测面且为 μ±\n且 Ekin ≥ EMUCUT？", shape=diamond, style="filled", fillcolor="#FFF2CC", color="#B08A3E"];
+  count [label="NMUCNT = NMUCNT + 1\n打印 MUCUT-MUON；写入 DAT 时打印 MUCUT-WRITTEN\n若 m=1 且 NMUCNT ≥ N → LMUFLAG=.TRUE."];
+  lmcheck [label="LMUFLAG = .TRUE.？", shape=diamond, style="filled", fillcolor="#FFF2CC", color="#B08A3E"];
+  term [label="IRET1=1 → FINISHSHOWER 提前终止\n丢弃主栈与延迟栈中尚未处理的粒子", fillcolor="#F5D6D6", color="#9A4A4A"];
+  sec [label="产生次级粒子？", shape=diamond, style="filled", fillcolor="#FFF2CC", color="#B08A3E"];
+  next [label="继续下一个粒子 / 事例", shape=oval, fillcolor="#D8E8D8", color="#4E7A4E"];
+
+  start -> input -> init -> primary -> tstend -> tstout;
+  tstout -> pushd [label="是：IMPRIO=2 且\nγ/e±/π0/K0L/K0S"];
+  tstout -> pushm [label="否：μ、π±、强子等\n（MUPRI=0/1 全部走主栈）"];
+  pushd -> fstack;
+  pushm -> fstack;
+  fstack -> popm [label="主栈有粒子"];
+  popm -> process;
+  fstack -> popd [label="主栈空"];
+  popd -> process;
+  fstack -> endev [label="两栈均空"];
+  process -> mucheck;
+  mucheck -> count [label="是"];
+  mucheck -> lmcheck [label="否"];
+  count -> lmcheck;
+  lmcheck -> term [label="是"];
+  lmcheck -> sec [label="否"];
+  term -> endev [label="事例结束（截断簇射）"];
+  sec -> tstend [label="是：次级粒子 → STACKINT"];
+  sec -> fstack [label="否：取下一个粒子"];
+  endev -> next [label="下一事例 / 运行结束\n关闭并删除 MEXST/MEXSTD"];
+}
