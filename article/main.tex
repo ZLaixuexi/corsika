@@ -75,6 +75,116 @@ $\mu$ 计数方式 & 无（不统计 $\mu$ 子数） & 在观测面对实际到�
 \end{tabular}
 \end{table}
 
+\section{源码改动细节}
+
+v5 只修改了 \texttt{src/corsika.F} 和 \texttt{src/corsika.h}；\texttt{src/corsikacompilefile.f} 是编译时由 \texttt{cpp} 从 \texttt{corsika.F} 重新生成的预处理文件。没有改动 CORSIKA 的物理模型、大气、磁场、几何和随机数发生器。主要修改位置与内容汇总于表~\ref{tab:code}。
+
+\begin{table}[htbp]
+\centering
+\caption{v5 源码修改位置汇总}
+\label{tab:code}
+\small
+\begin{tabular}{p{0.20\linewidth}p{0.72\linewidth}}
+\toprule
+文件/子程序 & 修改内容 \\
+\midrule
+\texttt{corsika.h} & 新增 \texttt{\_\_MUCUTINC\_\_} 公共块 \texttt{/CRMUCUT/}（\texttt{EMUCUT}、\texttt{NMUCNT}、\texttt{NMUCUT}、\texttt{IPRIOR}、\texttt{LMUFLAG}）和 \texttt{\_\_MUPRIINC\_\_} 公共块 \texttt{/CRMUPRI/}（\texttt{IMPRIO}）；在 \texttt{/CRSTACKF/} 中增加延迟栈 \texttt{STACKD(MAXSTK)}、指针 \texttt{MSTACKPD}、临时文件单元 \texttt{MEXSTD} 及计数 \texttt{NSHIFTD}、\texttt{NOURECD}、\texttt{NOURECDMAX} \\
+\texttt{DATAC} & 解析输入卡 \texttt{MUCUT n E m}（$m$ 可省略，默认 0）和 \texttt{MUPRI 0/1/2}；初始化默认值并打印当前设置；$N\le0$ 或 $E\le0$ 时关闭 \texttt{MUCUT}；\texttt{MUPRI} 超出 0--2 时回退为 0 \\
+\texttt{OUTPT1} & 在观测面（\texttt{LEVL=1}）对满足条件的 $\mu^\pm$ 计数，打印 \texttt{MUCUT-MUON}；写入 \texttt{DAT} 时打印 \texttt{MUCUT-WRITTEN}；模式 $m=1$ 达到阈值时置 \texttt{LMUFLAG}；事例结束打印最终计数 \\
+\texttt{AAMAIN} & 在 \texttt{FSTACK} 之后检查 \texttt{LMUFLAG}，若为真则令 \texttt{IRET1=1}，进入 \texttt{FINISHSHOWER} 提前结束事例 \\
+\texttt{TSTEND} & \texttt{MUPRI=1} 时按“其他→强子→$\pi^\pm$→$\mu$”逆序调用 \texttt{TSTOUT}；\texttt{MUPRI=2} 时按 1=$\mu$、2=$\pi^\pm$、3=其他、4=延迟电磁类分类调用 \texttt{TSTOUT} \\
+\texttt{TSTOUT} & 当 \texttt{IMPRIO=2} 且粒子为 $\gamma$、$e^\pm$、$\pi^0$、$K^0_L$、$K^0_S$ 时，压入 \texttt{STACKD}，满 512 个写 \texttt{MEXSTD}；其余粒子压入 \texttt{STACKI}，满 512 个写 \texttt{MEXST}；两种路径保持相同的 \texttt{NTO/ICOUNT/ELEFT} 记账 \\
+\texttt{FSTACK} & 优先从主栈（\texttt{STACKI}/\texttt{MEXST}）取粒子；仅当主栈内存和磁盘记录均为空时，才从延迟栈（\texttt{STACKD}/\texttt{MEXSTD}）取粒子；两栈都空时返回 \texttt{IRET1=1} \\
+\texttt{ISTACK} & 每个事例开始时除重置主栈指针和 \texttt{NOUREC} 等，还重置 \texttt{MSTACKPD=0}、\texttt{NOURECD=0}、\texttt{NOURECDMAX=0}、\texttt{NSHIFTD=0} \\
+\texttt{FILOPN/FILCLS} & 以 \texttt{STATUS='SCRATCH'} 打开/关闭延迟栈临时文件 \texttt{MEXSTD}（单元 89），格式与 \texttt{MEXST} 相同（直接访问、无格式） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{输入卡解析与默认值}
+
+\texttt{MUCUT} 的三个参数分别由 \texttt{DTCINT} 和 \texttt{DTCDBL} 读入：\texttt{NMUCUT} 为临界 $\mu$ 子数，\texttt{EMUCUT} 为动能阈值（GeV），第三参数 \texttt{IPRIOR} 为模式（0=只计数，1=计数并提前终止），若输入行第三个参数为空则保持默认 0。\texttt{MUPRI} 读入 \texttt{IMPRIO}，默认 0。默认初始化代码位于 \texttt{DATAC}，将 \texttt{NMUCUT}、\texttt{EMUCUT}、\texttt{IPRIOR}、\texttt{IMPRIO}、\texttt{NMUCNT} 置零并把 \texttt{LMUFLAG} 置为 \texttt{.FALSE.}。
+
+\subsection{\texttt{MUCUT} 计数与提前终止的实现}
+
+计数代码位于粒子输出子程序 \texttt{OUTPT1} 中，核心逻辑如下：
+
+\begin{lstlisting}[language=Fortran]
+IF ( NMUCUT .GT. 0 .AND. EMUCUT .GT. 0.D0 ) THEN
+  IF ( LEVL .EQ. 1 .AND.
+ *     ( OUTPAR(0) .EQ. 5.D0 .OR. OUTPAR(0) .EQ. 6.D0 ) .AND.
+ *     OUTPAR(2) .GT. 0.D0 ) THEN
+    IF ( (OUTPAR(1)-1.D0)*PAMA(5) .GE. EMUCUT ) THEN
+      NMUCNT = NMUCNT + 1.D0
+      IF ( IPRIOR .EQ. 1 .AND.
+ *         NMUCNT .GE. DBLE(NMUCUT) ) LMUFLAG = .TRUE.
+      WRITE(MONIOU,670) NINT(NMUCNT), ...
+    ENDIF
+  ENDIF
+ENDIF
+\end{lstlisting}
+
+其中 \texttt{LEVL} 由 \texttt{MUTRAC} 在粒子穿越观测面时设置；\texttt{OUTPAR(0)} 为粒子类型，\texttt{OUTPAR(1)} 为洛伦兹因子，\texttt{OUTPAR(2)} 为时间分量相关的有效性标志，\texttt{PAMA(5)} 为 $\mu$ 子质量。实际动能按 $(\gamma-1)m_\mu$ 计算。在把粒子写入 \texttt{DAT} 的代码段中，对同一观测面的 $\mu^\pm$ 打印 \texttt{MUCUT-WRITTEN}，其数值直接取自写入 \texttt{DATAB} 的字段，用于独立核对。
+
+主循环 \texttt{AAMAIN} 在每次从栈中取粒子后检查：
+
+\begin{lstlisting}[language=Fortran]
+        IRET1 = 0
+        CALL FSTACK
+        IF ( LMUFLAG ) IRET1 = 1
+\end{lstlisting}
+
+当 \texttt{IRET1=1} 时粒子循环跳转到 \texttt{FINISHSHOWER}，主栈和延迟栈中尚未处理的粒子被丢弃。若 \texttt{MUCUT} 关闭或模式 0 下始终未置位 \texttt{LMUFLAG}，则事例完整模拟到结束。
+
+\subsection{\texttt{TSTEND}/\texttt{TSTOUT} 的延迟栈分流}
+
+\texttt{TSTEND} 负责把中间栈 \texttt{STACKINT} 中的次级粒子转移到主栈。对 \texttt{MUPRI=2}，它按类号 $4,3,2,1$ 的顺序调用 \texttt{TSTOUT}；其中类 1 为 $\mu$(5,6)，类 2 为 $\pi^\pm$(8,9)，类 3 为其他强子/核/中微子，类 4 为延迟电磁类 $\gamma$(1)、$e^\pm$(2,3)、$\pi^0$(7)、$K^0_L$(10)、$K^0_S$(16)。
+
+真正的分流发生在 \texttt{TSTOUT} 开头：
+
+\begin{lstlisting}[language=Fortran]
+      ID = NINT(SECPAR(0))
+      LDEF = .FALSE.
+      IF ( IMPRIO .EQ. 2 ) THEN
+        IF ( ID .EQ. 1 .OR. ID .EQ. 2 .OR. ID .EQ. 3 .OR.
+     *       ID .EQ. 7 .OR. ID .EQ. 10 .OR. ID .EQ. 16 )
+     *       LDEF = .TRUE.
+      ENDIF
+\end{lstlisting}
+
+当 \texttt{LDEF=.TRUE.} 时，粒子被写入 \texttt{STACKD}：若 \texttt{MSTACKPD >= MAXSTK}，先分两条记录（每条 256 个粒子）写入 \texttt{MEXSTD}，再重置 \texttt{MSTACKPD=0}；否则粒子写入 \texttt{STACKI}，满栈时写 \texttt{MEXST}。两条路径之后都统一执行 \texttt{NTO=NTO+1}、\texttt{ICOUNT=ICOUNT+1} 和 \texttt{ELEFT} 累加，因此能量平衡和统计量不受栈选择影响。
+
+\subsection{\texttt{FSTACK} 的全局优先级}
+
+\texttt{FSTACK} 的取粒子顺序是全局优先级的关键。其逻辑可概括为：
+
+\begin{lstlisting}[language=Fortran]
+C 1) main stack in memory or on MEXST?
+      IF ( MSTACKP .EQ. 0 ) THEN
+        IF ( NOUREC .GT. 0 ) THEN
+          READ(MEXST,REC=NOUREC) (STACKI(I),I=1,ISTK/2)
+          NOUREC = NOUREC - 1
+          MSTACKP = ISTK/2
+        ELSE IF ( MSTACKPD .GT. 0 .OR. NOURECD .GT. 0 ) THEN
+C 2) main empty: use deferred stack STACKD / MEXSTD
+          IF ( MSTACKPD .EQ. 0 ) THEN
+            READ(MEXSTD,REC=NOURECD) (STACKD(I),I=1,ISTK/2)
+            NOURECD = NOURECD - 1
+            MSTACKPD = ISTK/2
+          ENDIF
+        ELSE
+          IRET1 = 1; RETURN    ! both stacks empty
+        ENDIF
+      ENDIF
+C 3) pop from STACKI if MSTACKP>0, else from STACKD
+\end{lstlisting}
+
+由于任何时刻新产生的非延迟粒子都由 \texttt{TSTOUT} 压入 \texttt{STACKI}，而 \texttt{FSTACK} 只要 \texttt{STACKI} 或 \texttt{MEXST} 还有粒子就不会访问 \texttt{STACKD}/\texttt{MEXSTD}，因此所有代数、所有反应产生的非延迟粒子都被优先处理。延迟粒子被取出处理时如果产生非延迟粒子（例如 $K^0_S$ 衰变产生 $\pi^+\pi^-$），这些粒子同样进入 \texttt{STACKI}，在下一个循环中优先于剩余延迟粒子被处理。
+
+\subsection{临时栈文件与每事例重置}
+
+延迟栈临时文件 \texttt{MEXSTD} 使用 Fortran 单元 89，在 \texttt{FILOPN} 中以 \texttt{STATUS='SCRATCH'}、\texttt{FORM='UNFORMATTED'}、\texttt{ACCESS='DIRECT'} 打开，记录长度与 \texttt{MEXST} 相同；在 \texttt{FILCLS} 中关闭。由于是 \texttt{SCRATCH} 文件，运行结束时由 Fortran 运行时自动删除，不会作为结果保留。每个事例开始时 \texttt{ISTACK} 将主栈和延迟栈的指针、记录数、偏移计数全部清零，保证不同事例之间互不影响。
+
 \section{多 $\mu$ 事例选择方法}
 
 \subsection{原版行为与 v5 设计}
@@ -385,6 +495,14 @@ v5 在保持 CORSIKA 7.7550 物理模型和默认输出不变的前提下，对�
 \end{enumerate}
 
 因此，v5 适合用于高能簇射中 $\mu$ 子含量、$\mu$ 子数分布等需要大量事例筛选的研究；对需要完整簇射信息的分析，可使用 \texttt{MUPRI 0} 或 \texttt{MUCUT} 关闭模式以保持与原版一致的行为。
+
+\section*{代码与数据可用性}
+
+v5 的源码修改、补丁、示例输入卡、测试脚本和对比结果已公开在 GitHub：
+\begin{center}
+\url{https://github.com/ZLaixuexi/corsika}
+\end{center}
+v5 源码压缩包位于仓库的 \texttt{dist/corsika-77550-v5-src.tar.gz}；相对原版的源码补丁位于 \texttt{patches/corsika.F.diff} 和 \texttt{patches/corsika.h.diff}；文章和图表位于 \texttt{article/} 与 \texttt{figures/}。
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}
