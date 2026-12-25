@@ -37,7 +37,7 @@
 \maketitle
 
 \begin{abstract}
-本文对比了 CORSIKA 7.7550 原始发布版本（下称“原版”，不含任何 \texttt{MUCUT}/\texttt{MUPRI} 输入卡）与修改版本 v5（\texttt{corsika-77550-v5}）在源码、输入卡、算法、性能和临时栈读写上的差异。v5 不改变 CORSIKA 的物理模型、大气模型、几何和随机数生成器，主要改动是新增多 $\mu$ 事例选择（\texttt{MUCUT}）和反应产物处理顺序（\texttt{MUPRI}）两部分：原版没有 \texttt{MUCUT}，事例总是完整模拟；v5 在观测面对实际到达的 $\mu$ 逐个计数，支持“只计数”和“计数并提前终止”两种模式；\texttt{MUPRI} 允许把 $\mu$、$\pi^\pm$、强子等关键粒子优先处理，\texttt{MUPRI=2} 把 $\gamma$、$e^\pm$、$\pi^0$、$K^0_L$、$K^0_S$ 归为延迟电磁类，放入独立的延迟栈和临时栈文件、最后处理。验证表明：关闭新功能时 v5 输出与原版逐粒子一致（100\,TeV 10 事例粒子记录逐值相同）；\texttt{MUCUT} 计数与独立解析 \texttt{DAT} 文件的统计在 300/300 事例中完全一致；1\,PeV 与 100\,TeV 质子完整簇射（各 100/200 事例）的粒子数分布与原版均无显著差异（KS 检验 $p>0.79$）；在 1/10/30\,PeV 质子各 100 事例、阈值分别为 $N_\mu\ge700/12600/34600$ 的测试中，v5 平均耗时分别为 0.36\,s、9.08\,s、37.11\,s（30\,PeV 中位 24.0\,s），相对原版完整簇射的 429.4\,s、4069.7\,s、11515.2\,s 分别节省约 99.9\%、99.8\%、99.7\%。\texttt{MUPRI=2} 通过独立延迟栈集中存放延迟电磁类：在 1/10/30\,PeV 提前终止事例中主栈不溢出，延迟栈临时文件 \texttt{MEXSTD} 的峰值写入量分别为 0.33\,MB、5.92\,MB、16.04\,MB，且终止时无需读回；30\,PeV 延迟栈写入中 $\pi^0$ 占 62.7\%、$e^\pm$ 占 23.0\%、$\gamma$ 占 8.6\%。
+本文对比了 CORSIKA 7.7550 原始发布版本（下称“原版”，不含任何 \texttt{MUCUT}/\texttt{MUPRI} 输入卡）与修改版本 v5（\texttt{corsika-77550-v5}）在源码、输入卡、算法、性能和临时栈读写上的差异。v5 不改变 CORSIKA 的物理模型、大气模型、几何和随机数生成器，主要改动是新增多 $\mu$ 事例选择（\texttt{MUCUT}）和反应产物处理顺序（\texttt{MUPRI}）两部分：原版没有 \texttt{MUCUT}，事例总是完整模拟；v5 在观测面对实际到达的 $\mu$ 逐个计数，支持“只计数”和“计数并提前终止”两种模式；\texttt{MUPRI} 允许把 $\mu$、$\pi^\pm$、强子等关键粒子优先处理，\texttt{MUPRI=2} 把 $\gamma$、$e^\pm$、$\pi^0$、$K^0_L$、$K^0_S$ 归为延迟电磁类，放入独立的延迟栈和临时栈文件、最后处理。验证表明：关闭新功能时 v5 输出与原版逐粒子一致（100\,TeV 10 事例粒子记录逐值相同）；\texttt{MUCUT} 计数与独立解析 \texttt{DAT} 文件的统计在 300/300 事例中完全一致；1\,PeV 与 100\,TeV 质子完整簇射（各 100/200 事例）的粒子数分布与原版均无显著差异（KS 检验 $p>0.79$）；在 1/10/30\,PeV 质子各 100 事例、阈值分别为 $N_\mu\ge700/12600/34600$ 的测试中，v5 平均耗时分别为 0.36\,s、9.08\,s、37.11\,s（30\,PeV 中位 24.0\,s），相对原版完整簇射的 429.4\,s、4069.7\,s、11515.2\,s 分别节省约 99.9\%、99.8\%、99.7\%。\texttt{MUPRI=2} 在 100\,TeV--30\,PeV 的 $-1.5$ 能谱 5000 事例样本中，v5 的少缪事件比例为 90.12\%，与原版完整簇射参考的 89.04\% 一致（Fisher $p=0.083$）。通过独立延迟栈集中存放延迟电磁类：在 1/10/30\,PeV 提前终止事例中主栈不溢出，延迟栈临时文件 \texttt{MEXSTD} 的峰值写入量分别为 0.33\,MB、5.92\,MB、16.04\,MB，且终止时无需读回；30\,PeV 延迟栈写入中 $\pi^0$ 占 62.7\%、$e^\pm$ 占 23.0\%、$\gamma$ 占 8.6\%。
 \end{abstract}
 
 \noindent\textbf{关键词：} CORSIKA；高能宇宙线；空气簇射；$\mu$ 子；事例筛选；处理优先级
@@ -251,6 +251,23 @@ $N_{\rm em}=N_\gamma+N_{e^\pm}$ & $2.218\times10^6\pm4.61\times10^5$ & $2.207\ti
 \includegraphics[width=0.98\linewidth]{figures/fig6_validation_1pev.png}
 \caption{1\,PeV 质子完整簇射（各 100 事例）观测面粒子数分布：原版（蓝色实线）与 v5（橙色虚线，\texttt{MUPRI=2}）对比，图中给出各统计量的 KS 检验 $p$ 值。}
 \label{fig:validation1}
+\end{figure}
+
+\subsection{5000 事例能谱样本的少缪事件比例对比}
+
+进一步用按 \(dN/dE\propto E^{-1.5}\) 在 100\,TeV--30\,PeV 抽样的 5000 个质子事例检验 v5 的 \texttt{MUPRI=2} + \texttt{MUCUT 34600 1.0 1} 配置。参考样本为原版 CORSIKA 模拟的 5000 个完整簇射事例（同一能量范围、同一 \(-1.5\) 能谱、无 thinning、0$^\circ$），按 \(N_\mu(E_{\rm kin}\ge1\text{ GeV})<34600\) 定义少缪事件（即未达到阈值、簇射完整发展完）。统计结果：
+\begin{itemize}
+  \item 参考完整簇射：少缪事件 4452/5000，比例 89.04\%；
+  \item v5：少缪事件 4506/5000，比例 90.12\%；其余 494 个事例达到阈值提前终止；
+  \item 两者相差 1.08 个百分点，Fisher 检验 \(p=0.083\)；按参考能量分布重新加权后 v5 期望少缪比例为 89.53\%；
+  \item 按 \(\log_{10}(E/\mathrm{GeV})\) 每 0.25 dex 分 bin 后，各能段少缪比例均与参考一致，过渡区位于 3--10\,PeV（图~\ref{fig:lowmuon}）。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\linewidth]{figures/low_muon_agreement.png}
+\caption{100\,TeV--30\,PeV 的 \(-1.5\) 能谱 5000 质子事例中，v5（\texttt{MUPRI=2} + \texttt{MUCUT 34600 1.0 1}）与原版完整簇射参考的少缪事件比例对比（0.25 dex/bin）：上图为比例，下图为 v5 减参考的差值（误差棒为统计误差）。}
+\label{fig:lowmuon}
 \end{figure}
 
 \section{性能与临时栈读写}
