@@ -88,18 +88,124 @@ v5 只修改了 \texttt{src/corsika.F} 和 \texttt{src/corsika.h}；\texttt{src/
 \toprule
 文件/子程序 & 修改内容 \\
 \midrule
-\texttt{corsika.h} & 新增 \texttt{\_\_MUCUTINC\_\_} 公共块 \texttt{/CRMUCUT/}（\texttt{EMUCUT}、\texttt{NMUCNT}、\texttt{NMUCUT}、\texttt{IPRIOR}、\texttt{LMUFLAG}）和 \texttt{\_\_MUPRIINC\_\_} 公共块 \texttt{/CRMUPRI/}（\texttt{IMPRIO}）；在 \texttt{/CRSTACKF/} 中增加延迟栈 \texttt{STACKD(MAXSTK)}、指针 \texttt{MSTACKPD}、临时文件单元 \texttt{MEXSTD} 及计数 \texttt{NSHIFTD}、\texttt{NOURECD}、\texttt{NOURECDMAX} \\
-\texttt{DATAC} & 解析输入卡 \texttt{MUCUT n E m}（$m$ 可省略，默认 0）和 \texttt{MUPRI 0/1/2}；初始化默认值并打印当前设置；$N\le0$ 或 $E\le0$ 时关闭 \texttt{MUCUT}；\texttt{MUPRI} 超出 0--2 时回退为 0 \\
-\texttt{OUTPT1} & 在观测面（\texttt{LEVL=1}）对满足条件的 $\mu^\pm$ 计数，打印 \texttt{MUCUT-MUON}；写入 \texttt{DAT} 时打印 \texttt{MUCUT-WRITTEN}；模式 $m=1$ 达到阈值时置 \texttt{LMUFLAG}；事例结束打印最终计数 \\
-\texttt{AAMAIN} & 在 \texttt{FSTACK} 之后检查 \texttt{LMUFLAG}，若为真则令 \texttt{IRET1=1}，进入 \texttt{FINISHSHOWER} 提前结束事例 \\
-\texttt{TSTEND} & \texttt{MUPRI=1} 时按“其他→强子→$\pi^\pm$→$\mu$”逆序调用 \texttt{TSTOUT}；\texttt{MUPRI=2} 时按 1=$\mu$、2=$\pi^\pm$、3=其他、4=延迟电磁类分类调用 \texttt{TSTOUT} \\
-\texttt{TSTOUT} & 当 \texttt{IMPRIO=2} 且粒子为 $\gamma$、$e^\pm$、$\pi^0$、$K^0_L$、$K^0_S$ 时，压入 \texttt{STACKD}，满 512 个写 \texttt{MEXSTD}；其余粒子压入 \texttt{STACKI}，满 512 个写 \texttt{MEXST}；两种路径保持相同的 \texttt{NTO/ICOUNT/ELEFT} 记账 \\
-\texttt{FSTACK} & 优先从主栈（\texttt{STACKI}/\texttt{MEXST}）取粒子；仅当主栈内存和磁盘记录均为空时，才从延迟栈（\texttt{STACKD}/\texttt{MEXSTD}）取粒子；两栈都空时返回 \texttt{IRET1=1} \\
-\texttt{ISTACK} & 每个事例开始时除重置主栈指针和 \texttt{NOUREC} 等，还重置 \texttt{MSTACKPD=0}、\texttt{NOURECD=0}、\texttt{NOURECDMAX=0}、\texttt{NSHIFTD=0} \\
-\texttt{FILOPN/FILCLS} & 以 \texttt{STATUS='SCRATCH'} 打开/关闭延迟栈临时文件 \texttt{MEXSTD}（单元 89），格式与 \texttt{MEXST} 相同（直接访问、无格式） \\
+\texttt{corsika.h}（4114--4141，4800--4855 行） & 新增 \texttt{\_\_MUCUTINC\_\_} 公共块 \texttt{/CRMUCUT/}（\texttt{EMUCUT}、\texttt{NMUCNT}、\texttt{NMUCUT}、\texttt{IPRIOR}、\texttt{LMUFLAG}）和 \texttt{\_\_MUPRIINC\_\_} 公共块 \texttt{/CRMUPRI/}（\texttt{IMPRIO}）；在 \texttt{/CRSTACKF/} 中增加延迟栈 \texttt{STACKD(MAXSTK)}、指针 \texttt{MSTACKPD}、临时文件单元 \texttt{MEXSTD} 及计数 \texttt{NSHIFTD}、\texttt{NOURECD}、\texttt{NOURECDMAX} \\
+\texttt{DATAC}（\texttt{corsika.F}: 10840，11094--11101，12373--12413 行） & 解析输入卡 \texttt{MUCUT n E m}（$m$ 可省略，默认 0）和 \texttt{MUPRI 0/1/2}；初始化默认值并打印当前设置；$N\le0$ 或 $E\le0$ 时关闭 \texttt{MUCUT}；\texttt{MUPRI} 超出 0--2 时回退为 0 \\
+\texttt{OUTPT1}（\texttt{corsika.F}: 26567，26623--26649，27353--27367 行） & 在观测面（\texttt{LEVL=1}）对满足条件的 $\mu^\pm$ 计数，打印 \texttt{MUCUT-MUON}；写入 \texttt{DAT} 时打印 \texttt{MUCUT-WRITTEN}；模式 $m=1$ 达到阈值时置 \texttt{LMUFLAG}；事例结束打印最终计数 \\
+\texttt{AAMAIN}（\texttt{corsika.F}: 1938--1941，3872，4067--4084 行） & 在 \texttt{FSTACK} 之后检查 \texttt{LMUFLAG}，若为真则令 \texttt{IRET1=1}，进入 \texttt{FINISHSHOWER} 提前结束事例 \\
+\texttt{TSTEND}（\texttt{corsika.F}: 35834，36124--36193 行） & \texttt{MUPRI=1} 时按“其他→强子→$\pi^\pm$→$\mu$”逆序调用 \texttt{TSTOUT}；\texttt{MUPRI=2} 时按 1=$\mu$、2=$\pi^\pm$、3=其他、4=延迟电磁类分类调用 \texttt{TSTOUT} \\
+\texttt{TSTOUT}（\texttt{corsika.F}: 36241，36264--36272，36365--36391，36411--36427 行） & 当 \texttt{IMPRIO=2} 且粒子为 $\gamma$、$e^\pm$、$\pi^0$、$K^0_L$、$K^0_S$ 时，压入 \texttt{STACKD}，满 512 个写 \texttt{MEXSTD}；其余粒子压入 \texttt{STACKI}，满 512 个写 \texttt{MEXST}；两种路径保持相同的 \texttt{NTO/ICOUNT/ELEFT} 记账 \\
+\texttt{FSTACK}（\texttt{corsika.F}: 17256--17268，17419，17480--17527 行） & 优先从主栈（\texttt{STACKI}/\texttt{MEXST}）取粒子；仅当主栈内存和磁盘记录均为空时，才从延迟栈（\texttt{STACKD}/\texttt{MEXSTD}）取粒子；两栈都空时返回 \texttt{IRET1=1} \\
+\texttt{ISTACK}（\texttt{corsika.F}: 20154--20157 行） & 每个事例开始时除重置主栈指针和 \texttt{NOUREC} 等，还重置 \texttt{MSTACKPD=0}、\texttt{NOURECD=0}、\texttt{NOURECDMAX=0}、\texttt{NSHIFTD=0} \\
+\texttt{FILOPN/FILCLS}（\texttt{corsika.F}: 5641，6628，16937--16939，16959--16961 行） & 以 \texttt{STATUS='SCRATCH'} 打开/关闭延迟栈临时文件 \texttt{MEXSTD}（单元 89），格式与 \texttt{MEXST} 相同（直接访问、无格式） \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsection{原版与 v5 关键代码对比}
+
+表~\ref{tab:code} 中的修改可分为公共块与延迟栈字段、输入卡解析、\texttt{MUCUT} 计数、\texttt{TSTOUT} 延迟栈分流和 \texttt{FSTACK} 取粒子五部分。下面用 diff 形式给出关键代码对比，其中 \texttt{-} 行为原版、\texttt{+} 行为 v5，括号中给出 v5 源码的行号。
+
+\paragraph{(1) \texttt{corsika.h}：公共块与延迟栈字段（4114--4141，4800--4855 行）}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+# 原版 /CRSTACKF/
+-      COMMON /CRSTACKF/STACKI,
+-     *                 MSTACKP,MEXST,NSHIFT,NOUREC,NOURECMAX,ICOUNT,
+-     *                 NTO,NFROM
+-      DOUBLE PRECISION STACKI(MAXSTK)
+# v5 增加 STACKD、MSTACKPD、MEXSTD、NSHIFTD、NOURECD、NOURECDMAX
++      COMMON /CRSTACKF/STACKI,
++     *                 STACKD,
++     *                 MSTACKP,MEXST,NSHIFT,NOUREC,NOURECMAX,ICOUNT,
++     *                 NTO,NFROM,
++     *                 MSTACKPD,MEXSTD,NSHIFTD,NOURECD,NOURECDMAX
++      DOUBLE PRECISION STACKI(MAXSTK)
++     *                ,STACKD(MAXSTK)
+# v5 新增 /CRMUCUT/ 与 /CRMUPRI/
++      COMMON /CRMUCUT/EMUCUT,NMUCNT,NMUCUT,IPRIOR,LMUFLAG
++      COMMON /CRMUPRI/ IMPRIO
+\end{lstlisting}
+
+\paragraph{(2) \texttt{corsika.F} \texttt{DATAC}：输入卡解析（12373--12413 行）}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+# 原版：没有 MUCUT 和 MUPRI 输入卡
+# v5：
++      ELSEIF ( LINE(1:5) .EQ. 'MUCUT' ) THEN
++        CALL DTCINT( LINE,IS,NMUCUT,'MUCUT',1 )
++        CALL DTCDBL( LINE,IS,EMUCUT,'MUCUT',2 )
++        ... 读取可选第 3 参数 IPRIOR（默认 0）...
++      ELSEIF ( LINE(1:5) .EQ. 'MUPRI' ) THEN
++        CALL DTCINT( LINE,IS,IMPRIO,'MUPRI',1 )
++        IF ( IMPRIO .LT. 0 .OR. IMPRIO .GT. 2 ) IMPRIO = 0
+\end{lstlisting}
+
+\paragraph{(3) \texttt{corsika.F} \texttt{OUTPT1}：\texttt{MUCUT} 计数（26623--26649 行）}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+# 原版：OUTPT1 中没有 mu 子计数代码
+# v5：
++      IF ( NMUCUT .GT. 0 .AND. EMUCUT .GT. 0.D0 ) THEN
++        IF ( LEVL .EQ. 1 .AND.
++     *       ( OUTPAR(0) .EQ. 5.D0 .OR. OUTPAR(0) .EQ. 6.D0 ) ) THEN
++          IF ( (OUTPAR(1)-1.D0)*PAMA(5) .GE. EMUCUT ) THEN
++            NMUCNT = NMUCNT + 1.D0
++            IF ( IPRIOR .EQ. 1 .AND.
++     *           NMUCNT .GE. DBLE(NMUCUT) ) LMUFLAG = .TRUE.
++          ENDIF
++        ENDIF
++      ENDIF
+\end{lstlisting}
+
+\paragraph{(4) \texttt{corsika.F} \texttt{TSTOUT}：延迟栈分流（36264--36272，36365--36391，36411--36427 行）}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+# 原版：所有粒子都压入主栈
+-      DO  J = 0, MAXLEN
+-        STACKI(MSTACKP+J+1) = SECPAR(J)
+-      ENDDO
+-      MSTACKP = MSTACKP + MAXLEN + 1
+# v5：先判断 LDEF（IMPRIO=2 且为 gamma/e+-/pi0/K0L/K0S）
++      ID = NINT(SECPAR(0))
++      LDEF = .FALSE.
++      IF ( IMPRIO .EQ. 2 ) THEN
++        IF ( ID .EQ. 1 .OR. ID .EQ. 2 .OR. ID .EQ. 3 .OR.
++     *       ID .EQ. 7 .OR. ID .EQ. 10 .OR. ID .EQ. 16 )
++     *       LDEF = .TRUE.
++      ENDIF
++      IF ( LDEF ) THEN
++        DO  J = 0, MAXLEN
++          STACKD(MSTACKPD+J+1) = SECPAR(J)
++        ENDDO
++        MSTACKPD = MSTACKPD + MAXLEN + 1
++      ELSE
++        DO  J = 0, MAXLEN
++          STACKI(MSTACKP+J+1) = SECPAR(J)
++        ENDDO
++        MSTACKP = MSTACKP + MAXLEN + 1
++      ENDIF
+\end{lstlisting}
+
+\paragraph{(5) \texttt{corsika.F} \texttt{FSTACK}：主栈优先、延迟栈兜底（17480--17527 行）}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+# 原版：总是从主栈 STACKI 弹出
+-      MSTACKP = MSTACKP - MAXLEN - 1
+-      DO  J = 0, 8
+-        CURPAR(J) = STACKI(MSTACKP+J+1)
+-      ENDDO
+# v5：主栈为空且延迟栈非空时，从 STACKD 弹出
++      IF ( MSTACKP .EQ. 0 .AND. MSTACKPD .GT. 0 ) THEN
++        MSTACKPD = MSTACKPD - MAXLEN - 1
++        DO  J = 0, 8
++          CURPAR(J) = STACKD(MSTACKPD+J+1)
++        ENDDO
++        GEN    = STACKD(MSTACKPD+10)
++        ALEVEL = STACKD(MSTACKPD+11)
++        POLART = STACKD(MSTACKPD+12)
++        POLARF = STACKD(MSTACKPD+13)
++      ELSE
++        MSTACKP = MSTACKP - MAXLEN - 1
++        DO  J = 0, 8
++          CURPAR(J) = STACKI(MSTACKP+J+1)
++        ENDDO
++      ENDIF
+\end{lstlisting}
 
 \subsection{输入卡解析与默认值}
 
